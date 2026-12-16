@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recrutement RP — Urgences &amp; SMUR (Paris / 93) | SAMU 93</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #bfdbfe 0%, #c7d2fe 36%, #99f6e4 74%, #bae6fd 100%);
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --blue: #1d4ed8;
+      --blue-2: #2563eb;
+      --blue-soft: #dbeafe;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --amber-soft: #fef3c7;
+      --amber-ink: #92400e;
+      --green-soft: #dcfce7;
+      --green-ink: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+    }
+    .panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(30, 58, 138, 0.08);
+    }
+    .panel.tint-blue { background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); border-color: #93c5fd; }
+    .panel.tint-teal { background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%); border-color: #5eead4; }
+    .panel.tint-indigo { background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%); border-color: #a5b4fc; }
+    .panel.locked-box { background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); border: 2px dashed #94a3b8; }
+
+    .hero-banner {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: center;
+      background: linear-gradient(125deg, #0f172a 0%, #1d4ed8 48%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+    }
+    @media (max-width: 840px) {
+      .hero-banner { grid-template-columns: 1fr; }
+    }
+    .hero-banner .sub { color: #e0f2fe; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .chip.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #93c5fd; }
+    .chip.red { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+    .chip.teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #5eead4; }
+    .chip.indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #a5b4fc; }
+    .chip.amber { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid #fcd34d; }
+    .chip.green { background: var(--green-soft); color: var(--green-ink); border: 1px solid #86efac; }
+    .hero-banner .chip.blue { background: rgba(255, 255, 255, 0.18); color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    .hero-banner .chip.red { background: #ef4444; color: #ffffff; border-color: #fca5a5; }
+    .hero-banner .chip.teal { background: #14b8a6; color: #ffffff; border-color: #99f6e4; }
+
+    h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+
+    .hero-visual {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-visual svg { width: 100%; max-width: 340px; height: auto; display: block; }
+
+    .showcase-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .showcase-strip { grid-template-columns: 1fr; }
+    }
+    .mini-card {
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid transparent;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .mini-card.c1 { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd; }
+    .mini-card.c2 { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #5eead4; }
+    .mini-card.c3 { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-color: #fca5a5; }
+    .mini-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+    .mini-title { font-size: 13px; font-weight: 800; }
+    .mini-text { font-size: 12px; color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { background: #f8fafc; transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--blue-2) 0%, var(--indigo) 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    .btn.discord {
+      background: linear-gradient(135deg, #5865f2 0%, #4338ca 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(88, 101, 242, 0.28);
+    }
+    .btn.teal {
+      background: linear-gradient(135deg, var(--teal) 0%, #0284c7 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
+    }
+    .btn.success {
+      background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn.danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+    .btn.danger:hover {
+      background: #fecaca;
+    }
+
+    .auth-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      border-radius: 999px;
+      padding: 5px 12px 5px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #dbeafe;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+    .meta-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .section-box {
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+    }
+    .section-box.s0 { background: linear-gradient(135deg, #f0f9ff 0%, #f0fdfa 100%); border-color: #7dd3fc; }
+    .section-box.s1 { background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border-color: #93c5fd; }
+    .section-box.s2 { background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%); border-color: #5eead4; }
+    .section-box.s3 { background: linear-gradient(135deg, #fef2f2 0%, #fffbeb 100%); border-color: #fca5a5; }
+    .section-box.s4 { background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%); border-color: #a5b4fc; }
+
+    .part-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .part-num {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-2) 0%, var(--teal) 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .part-title { display: flex; align-items: center; font-size: 17px; font-weight: 800; margin: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid-2, .roles-grid { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .req { color: var(--red); }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue-2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .upload-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .preview-thumb {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 170px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      display: block;
+      object-fit: contain;
+      background: #f8fafc;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .role-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      background: #ffffff;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .role-card:hover { transform: translateY(-2px); border-color: var(--blue-2); }
+    .role-card.selected {
+      border-color: var(--blue-2);
+      background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+    }
+    .role-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+    .role-name { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+    .role-desc { font-size: 12px; color: var(--muted); }
+
+    .progress-wrap { margin: 14px 0 4px; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+    .bar { height: 9px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue-2), var(--teal), var(--indigo)); transition: width 0.2s; }
+
+    .hidden { display: none !important; }
+    .banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .banner.ok { background: var(--green-soft); color: var(--green-ink); border: 1px solid #86efac; }
+    .banner.err { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+    .banner.warn { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid #fcd34d; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 11px 8px; text-align: left; vertical-align: middle; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--blue); background: #eff6ff; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .status-badge.attente { background: var(--amber-soft); color: var(--amber-ink); }
+    .status-badge.entretien { background: var(--blue-soft); color: var(--blue); }
+    .status-badge.valide { background: var(--green-soft); color: var(--green-ink); }
+    .status-badge.refuse { background: var(--red-soft); color: var(--red); }
+
+    .status-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 136px;
+    }
+    .status-select.attente { background: var(--amber-soft); color: var(--amber-ink); border-color: #f59e0b; }
+    .status-select.entretien { background: var(--blue-soft); color: var(--blue); border-color: #3b82f6; }
+    .status-select.valide { background: var(--green-soft); color: var(--green-ink); border-color: #22c55e; }
+    .status-select.refuse { background: var(--red-soft); color: var(--red); border-color: #ef4444; }
+
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .chat-box {
+      border: 1px solid #93c5fd;
+      border-radius: 15px;
+      padding: 14px;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      margin-top: 16px;
+      min-width: 0;
+    }
+    .chat-messages {
+      max-height: 260px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg-bubble {
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      max-width: 85%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
+    }
+    .msg-bubble.candidat {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      align-self: flex-start;
+    }
+    .msg-bubble.recruteur {
+      background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+      border: 1px solid #93c5fd;
+      align-self: flex-end;
+    }
+    .msg-bubble.systeme {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      align-self: center;
+      font-size: 12px;
+      color: var(--amber-ink);
+      max-width: 95%;
+    }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chat-form input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.32);
+      border: 2px solid #93c5fd;
+      min-width: 0;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .qa-item {
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-left-width: 5px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+    .qa-item.cat-info {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      border-color: #93c5fd;
+      border-left-color: #2563eb;
+    }
+    .qa-item.cat-savoir {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+      border-color: #5eead4;
+      border-left-color: #0d9488;
+    }
+    .qa-item.cat-scen {
+      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+      border-color: #fda4af;
+      border-left-color: #e11d48;
+    }
+    .qa-item.cat-motiv {
+      background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%);
+      border-color: #a5b4fc;
+      border-left-color: #4f46e5;
+    }
+    .qa-q {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+    .qa-item.cat-info .qa-q { color: #1d4ed8; }
+    .qa-item.cat-savoir .qa-q { color: #0f766e; }
+    .qa-item.cat-scen .qa-q { color: #be123c; }
+    .qa-item.cat-motiv .qa-q { color: #4338ca; }
+    .qa-a {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .doc-photo {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      display: block;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- BANDEAU VISUEL SAMU 93 -->
+    <div class="hero-banner">
+      <div>
+        <div class="chips">
+          <span class="chip blue">SAMU 93 • CHU AVICENNE (AP-HP)</span>
+          <span class="chip red">15 • BOBIGNY / 93</span>
+          <span class="chip teal">SMUR &amp; RÉGULATION</span>
+        </div>
+        <h1>Recrutement RP — Urgences &amp; SMUR (Paris / 93)</h1>
+        <p class="sub">Pôle préhospitalier &amp; régulation médicale — Rejoins les équipes de Seine-Saint-Denis pour un roleplay médical immersif, vivant et coordonné avec les secours franciliens.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 340 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="8" width="328" height="140" rx="18" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.32)" />
+          <rect x="20" y="56" width="174" height="60" rx="12" fill="#ffffff" />
+          <path d="M164 56H184C190 56 194 60 194 66V116H164V56Z" fill="#bae6fd" />
+          <rect x="169" y="65" width="21" height="17" rx="4" fill="#0284c7" />
+          <rect x="38" y="74" width="32" height="10" rx="3" fill="#ef4444" />
+          <rect x="49" y="63" width="10" height="32" rx="3" fill="#ef4444" />
+          <rect x="82" y="74" width="66" height="8" rx="4" fill="#1d4ed8" />
+          <rect x="82" y="89" width="46" height="6" rx="3" fill="#0d9488" />
+          <circle cx="52" cy="118" r="14" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+          <circle cx="52" cy="118" r="5" fill="#93c5fd" />
+          <circle cx="166" cy="118" r="14" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+          <circle cx="166" cy="118" r="5" fill="#93c5fd" />
+          <rect x="210" y="28" width="108" height="46" rx="12" fill="#14b8a6" />
+          <text x="264" y="48" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="11" font-weight="800">CENTRE 15 • 93</text>
+          <text x="264" y="63" text-anchor="middle" fill="#f0fdfa" font-family="Inter, sans-serif" font-size="10" font-weight="700">RÉGULATION &amp; UMH</text>
+          <rect x="210" y="84" width="108" height="44" rx="12" fill="#3b82f6" />
+          <text x="264" y="104" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="10" font-weight="800">CHU AVICENNE</text>
+          <text x="264" y="118" text-anchor="middle" fill="#dbeafe" font-family="Inter, sans-serif" font-size="9" font-weight="700">BOBIGNY • AP-HP</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- CARTES VISUELLES D'AMBIANCE -->
+    <div class="showcase-strip">
+      <div class="mini-card c1">
+        <div class="mini-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div>
+          <div class="mini-title" style="color:#1e3a8a;">Régulation Médicale (15)</div>
+          <div class="mini-text">Écoute, tri des urgences et envoi des moyens adaptés.</div>
+        </div>
+      </div>
+      <div class="mini-card c2">
+        <div class="mini-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <div class="mini-title" style="color:#0f766e;">Équipes SMUR / UMH</div>
+          <div class="mini-text">Soins préhospitaliers et interventions en Seine-Saint-Denis.</div>
+        </div>
+      </div>
+      <div class="mini-card c3">
+        <div class="mini-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div>
+          <div class="mini-title" style="color:#b91c1c;">Coordination BSPP &amp; 93</div>
+          <div class="mini-text">Travail d'équipe fluide sur le terrain et au CHU Avicenne.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRE CONNEXION DISCORD -->
+    <div class="panel tint-blue auth-bar" style="padding:14px 20px;">
+      <div id="guestAuthBox" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="chip blue">Authentification Discord</span>
+        <span style="font-size:13px;font-weight:700;color:var(--muted);">Connecte-toi avec ton compte membre du serveur SAMU 93 pour envoyer ta 1ère demande et accéder au questionnaire.</span>
+      </div>
+      <div id="userAuthBox" class="hidden" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="user-pill">
+          <img id="userAvatar" class="user-avatar" src="" alt="Avatar Discord" />
+          <span id="userName"></span>
+          <span class="chip green">Membre SAMU 93</span>
+        </div>
+        <button type="button" class="btn" id="btnLogout">Déconnexion</button>
+      </div>
+      <div id="guestLoginBtnWrap">
+        <a href="/auth/discord" class="btn discord">Connexion avec Discord</a>
+      </div>
+    </div>
+
+    <div id="globalBanner" class="hidden banner" style="margin-bottom:16px;"></div>
+
+    <!-- BARRE DE NAVIGATION -->
+    <div class="nav-bar">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabForm">Candidature &amp; Questionnaire</button>
+        <button type="button" class="tab" id="tabDiscussion">
+          Discussion privée <span id="badgeStatutCandidat" class="chip amber hidden">En attente</span>
+        </button>
+        <button type="button" class="tab" id="tabRecruteur">
+          Candidatures reçues (Recruteur) <span id="badgeEnAttente" class="chip blue">🔒</span>
+        </button>
+      </div>
+      <div class="meta-note">CHU Avicenne • 125 Route de Stalingrad, 93000 Bobigny</div>
+    </div>
+
+    <!-- VUE 1 : ÉTAPE 1 (PRÉ-DEMANDE) + ÉTAPE 2 (QUESTIONNAIRE) -->
+    <div id="vueForm">
+      <div id="gatePanel" class="panel tint-indigo hidden">
+        <span class="chip indigo">Accès réservé aux membres Discord SAMU 93</span>
+        <h2 id="gateTitle" style="margin:10px 0 6px;font-size:19px;">Connexion Discord nécessaire</h2>
+        <p id="gateText" class="sub" style="margin-bottom:14px;">
+          Clique sur <strong>Connexion avec Discord</strong> pour vérifier ton appartenance au serveur et envoyer ta 1ère demande (CV, lettre de motivation, carte d'identité et permis).
+        </p>
+        <a href="/auth/discord" class="btn discord">Connexion avec Discord</a>
+      </div>
+
+      <div id="memberFormWrap" class="hidden">
+        <!-- ÉTAPE 1 : 1ÈRE DEMANDE (disparaît côté candidat dès qu'elle est acceptée) -->
+        <form id="formPreCandidature" class="panel tint-blue">
+          <div class="part-head" style="margin-bottom:10px;">
+            <div>
+              <span class="chip teal">Étape 1 • Pré-sélection obligatoire</span>
+              <h2 style="margin:8px 0 4px;font-size:20px;">1ère demande : CV, Lettre de motivation &amp; Pièces d'identité</h2>
+              <p class="sub">Envoie ton CV, ta lettre de motivation ainsi que les photos de ta carte d'identité et de ton permis de conduire. En cas de refus, tu as 2 essais maximum avant fermeture du dossier.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="preSalonChip" class="chip blue hidden"></span>
+              <span id="preChancesChip" class="chip indigo">2 chances</span>
+              <span id="preStatutBadge" class="status-badge attente">Non envoyée</span>
+            </div>
+          </div>
+
+          <div id="preReviewBanner" class="hidden banner" style="margin-bottom:14px;"></div>
+
+          <div id="preFieldsContainer">
+            <div class="section-box s0" style="margin-bottom:14px;">
+              <div class="grid-2">
+                <div>
+                  <label for="cvText">CV (parcours, expériences, compétences) <span class="req">*</span></label>
+                  <textarea id="cvText" required placeholder="Présente ton parcours, tes expériences RP ou IRL, tes qualités et ton sérieux..."></textarea>
+                </div>
+                <div>
+                  <label for="coverLetter">Lettre de motivation <span class="req">*</span></label>
+                  <textarea id="coverLetter" required placeholder="Explique pourquoi tu souhaites rejoindre le SAMU 93 au CHU Avicenne..."></textarea>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:14px;">
+                <div class="upload-card">
+                  <label for="idCardFile">Photo de la carte d'identité <span id="cniReqStar" class="req">*</span></label>
+                  <input type="file" id="idCardFile" accept="image/jpeg,image/png,image/webp,image/gif" />
+                  <div id="cniCurrentNote" class="sub" style="font-size:12px;margin-top:4px;">Format image (JPG, PNG, WEBP — max 8 Mo).</div>
+                  <img id="cniPreview" class="preview-thumb hidden" alt="Aperçu carte d'identité" />
+                </div>
+
+                <div class="upload-card">
+                  <label for="driverLicenseFile">Photo du permis de conduire <span id="permisReqStar" class="req">*</span></label>
+                  <input type="file" id="driverLicenseFile" accept="image/jpeg,image/png,image/webp,image/gif" />
+                  <div id="permisCurrentNote" class="sub" style="font-size:12px;margin-top:4px;">Format image (JPG, PNG, WEBP — max 8 Mo).</div>
+                  <img id="permisPreview" class="preview-thumb hidden" alt="Aperçu permis de conduire" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button type="submit" class="btn teal" id="btnSubmitPre">Envoyer ma 1ère demande</button>
+              <span class="meta-note">Dès acceptation, cette 1ère partie se retire de ton écran pour laisser place au questionnaire.</span>
+            </div>
+          </div>
+
+          <div id="preBanner" class="hidden banner"></div>
+        </form>
+
+        <!-- ÉTAPE 2 : QUESTIONNAIRE VERROUILLÉ TANT QUE LA 1ÈRE DEMANDE N'EST PAS ACCEPTÉE -->
+        <div id="questionnaireLockedCard" class="panel locked-box">
+          <div class="chips" style="margin-bottom:6px;">
+            <span class="chip amber">🔒 Questionnaire verrouillé</span>
+            <span class="chip blue">Étape 2 • Débloqué après acceptation de la 1ère demande</span>
+          </div>
+          <h2 style="margin:4px 0 6px;font-size:19px;">Questionnaire de recrutement SAMU 93 indisponible pour le moment</h2>
+          <p id="questionnaireLockedText" class="sub">
+            Ta 1ère demande (CV, lettre de motivation, photo de carte d'identité et permis de conduire) doit d'abord être <strong>Acceptée</strong> par l'équipe de recrutement avant d'accéder au questionnaire complet.
+          </p>
+        </div>
+
+        <div id="questionnaireUnlockedWrap" class="hidden">
+          <div class="panel tint-blue">
+            <div class="part-head" style="margin-bottom:6px;">
+              <div>
+                <span class="chip green">✓ 1ère demande acceptée • 2e partie active</span>
+                <h2 style="margin:8px 0 0;font-size:20px;">Candidature au SAMU 93 — Centre Hospitalier Universitaire Avicenne</h2>
+                <p class="sub">Pas besoin d'être médecin dans la vraie vie pour postuler : on recherche avant tout du sérieux, de l'écoute, un bon esprit d'équipe avec les secours parisiens et l'envie de faire vivre un RP médical immersif en Seine-Saint-Denis.</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span id="appChancesChip" class="chip indigo">2 chances</span>
+                <div id="dossierResumeBox" class="meta-note">Nouveau questionnaire</div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-top">
+                <span>Progression du questionnaire</span>
+                <span id="progressText">0% complété</span>
+              </div>
+              <div class="bar"><div id="progressBar"></div></div>
+            </div>
+          </div>
+
+          <div id="appClosedBanner" class="hidden banner err" style="margin-bottom:14px;"></div>
+
+          <form id="formSamu" class="panel">
+            <div class="section-box s1">
+              <h3 class="part-title" style="margin-bottom:4px;"><span class="part-num">1</span> Partie 1 : Informations du candidat</h3>
+              <p class="sub" style="margin-bottom:16px;">Identité HRP / RP, disponibilités et poste visé au sein du SAMU 93.</p>
+
+              <div class="grid-2">
+                <div>
+                  <label for="discord">Pseudo Discord / Identifiant HRP <span class="req">*</span></label>
+                  <input type="text" id="discord" required placeholder="ex: marcus_rp93 ou #12345" />
+                </div>
+                <div>
+                  <label for="identite">Nom &amp; Prénom RP <span class="req">*</span></label>
+                  <input type="text" id="identite" required placeholder="ex: Karim Benali" />
+                </div>
+                <div>
+                  <label for="age">Âge RP <span class="req">*</span></label>
+                  <input type="number" id="age" min="18" max="99" required placeholder="ex: 28" />
+                </div>
+                <div>
+                  <label for="dispos">Disponibilités hebdomadaires <span class="req">*</span></label>
+                  <input type="text" id="dispos" required placeholder="ex: Soirées en semaine (19h-23h) + week-end" />
+                </div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <label for="experience">Expérience RP antérieure</label>
+                <textarea id="experience" placeholder="Avez-vous déjà fait du RP médical, pompiers (BSPP/SDIS), police, ou autre ? (Débutants bienvenus !)"></textarea>
+              </div>
+
+              <div style="margin-top:14px;">
+                <label>Poste souhaité <span class="req">*</span></label>
+                <input type="hidden" id="poste" required />
+                <div class="roles-grid" id="rolesGrid">
+                  <button type="button" class="role-card" data-role="ARM">
+                    <div class="role-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </div>
+                    <div class="role-name">ARM</div>
+                    <div class="role-desc">Assistant de Régulation Médicale (Centre 15)</div>
+                  </button>
+                  <button type="button" class="role-card" data-role="Ambulancier SMUR">
+                    <div class="role-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="15" height="11" rx="2"/><path d="M16 10h4l3 3v4h-7v-7z"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>
+                    </div>
+                    <div class="role-name">Ambulancier SMUR</div>
+                    <div class="role-desc">Conduite UMH, logistique &amp; secours routier</div>
+                  </button>
+                  <button type="button" class="role-card" data-role="Infirmier (IDE)">
+                    <div class="role-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="role-name">Infirmier (IDE)</div>
+                    <div class="role-desc">Soins d'urgence, monitorage &amp; équipe SMUR</div>
+                  </button>
+                  <button type="button" class="role-card" data-role="Médecin SMUR">
+                    <div class="role-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
+                    </div>
+                    <div class="role-name">Médecin SMUR</div>
+                    <div class="role-desc">Régulation médicale &amp; intervention lourde</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-box s2">
+              <h3 class="part-title" style="margin-bottom:14px;"><span class="part-num">2</span> Partie 2 : Connaissances Générales</h3>
+
+              <div style="margin-bottom:14px;">
+                <label for="q1">Q1 : Que signifie l'acronyme SAMU et quel est son numéro d'urgence en France ? <span class="req">*</span></label>
+                <textarea id="q1" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <label for="q2">Q2 : Quelle est la différence entre le SAMU, le SMUR et les Sapeurs-Pompiers (BSPP / SDIS 93) ? <span class="req">*</span></label>
+                <textarea id="q2" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <label for="q3">Q3 : Quel est le rôle principal d'un ARM lors d'un appel au 15 ? <span class="req">*</span></label>
+                <textarea id="q3" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <label for="q4">Q4 : Cite 3 équipements de base présents dans une UMH. <span class="req">*</span></label>
+                <textarea id="q4" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div>
+                <label for="q5">Q5 : Que signifie l'acronyme PLS et dans quel cas l'utilise-t-on ? <span class="req">*</span></label>
+                <textarea id="q5" required placeholder="Ta réponse..."></textarea>
+              </div>
+            </div>
+
+            <div class="section-box s3">
+              <h3 class="part-title" style="margin-bottom:14px;"><span class="part-num">3</span> Partie 3 : Mises en Situation RP</h3>
+
+              <div style="margin-bottom:14px;">
+                <label for="s1">Scénario 1 (Appel au 15 / ARM) : Un témoin appelle en panique parce qu'une personne s'est effondrée devant la gare de Bobigny - Pablo Picasso. Quelles sont les 3 premières informations essentielles à lui demander ? <span class="req">*</span></label>
+                <textarea id="s1" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <label for="s2">Scénario 2 (Coordination terrain) : Vous arrivez en intervention SMUR sur un accident sur la A3 avec la BSPP déjà sur place. Quelle est votre attitude et comment vous coordonnez-vous ? <span class="req">*</span></label>
+                <textarea id="s2" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div>
+                <label for="s3">Scénario 3 (Patient difficile) : Un patient alcoolisé est verbalement agressif dans le camion. Comment réagissez-vous en respectant les règles du RP médical ? <span class="req">*</span></label>
+                <textarea id="s3" required placeholder="Ta réponse..."></textarea>
+              </div>
+            </div>
+
+            <div class="section-box s4">
+              <h3 class="part-title" style="margin-bottom:14px;"><span class="part-num">4</span> Partie 4 : Motivations &amp; Projet</h3>
+
+              <div style="margin-bottom:14px;">
+                <label for="motiv">Pourquoi souhaitez-vous rejoindre le SAMU 93 au CHU Avicenne ? <span class="req">*</span></label>
+                <textarea id="motiv" required placeholder="Ta réponse..."></textarea>
+              </div>
+
+              <div>
+                <label for="remarques">Remarques ou questions ?</label>
+                <textarea id="remarques" placeholder="Une précision ou une question pour l'équipe de recrutement..."></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;">
+              <button type="submit" class="btn primary" id="btnSubmitForm">Envoyer mon questionnaire</button>
+              <span class="meta-note">Ton dossier est sauvegardé dans SQLite et rattaché à ton compte Discord.</span>
+            </div>
+
+            <div id="formBanner" class="hidden banner"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- VUE 2 : DISCUSSION PRIVÉE CANDIDAT -->
+    <div id="vueDiscussion" class="hidden">
+      <div class="panel tint-blue" id="discussionEmptyPanel">
+        <span class="chip blue">Discussion privée</span>
+        <h2 style="margin:8px 0 6px;font-size:18px;">Aucune candidature enregistrée sur ce compte</h2>
+        <p class="sub" style="margin-bottom:14px;">
+          Une fois ta 1ère demande acceptée et ton questionnaire envoyé, tu pourras échanger ici avec l'équipe de recrutement.
+        </p>
+        <button type="button" class="btn primary" id="btnAllerFormulaire">Aller au formulaire</button>
+      </div>
+
+      <div class="panel tint-teal hidden" id="discussionActivePanel">
+        <div class="part-head" style="margin-bottom:10px;">
+          <div>
+            <div class="chips" style="margin-bottom:6px;">
+              <span class="chip blue">Salon <span id="activeSalonLabel"></span></span>
+              <span id="candidatStatutChip" class="status-badge attente">En attente</span>
+            </div>
+            <h2 style="margin:0 0 4px;font-size:19px;">Échange avec l'équipe de recrutement SAMU 93</h2>
+            <p class="sub" id="discussionMeta">Dernière mise à jour : —</p>
+          </div>
+        </div>
+
+        <div class="chat-box">
+          <div id="candidatMessages" class="chat-messages"></div>
+          <form id="candidatChatForm" class="chat-form">
+            <input type="text" id="candidatMsgInput" placeholder="Écrire un message à un recruteur..." autocomplete="off" />
+            <button type="submit" class="btn primary" id="btnSendCandidatMsg">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- VUE 3 : RECRUTEUR PROTÉGÉE PAR MOT DE PASSE -->
+    <div id="vueRecruteur" class="hidden">
+      <div class="panel tint-indigo" id="loginPanel">
+        <h2 style="margin:0 0 6px;font-size:18px;">Accès recruteurs — Pré-demandes &amp; Candidatures</h2>
+        <p class="sub" style="margin-bottom:14px;">
+          Saisis le mot de passe de l'équipe de recrutement pour gérer les 1ères demandes (CV, lettre, CNI, permis) et consulter les questionnaires.
+        </p>
+        <div style="display:flex;gap:8px;max-width:420px;flex-wrap:wrap;">
+          <input type="password" id="mdpRecruteurInput" placeholder="Mot de passe recruteur..." style="flex:1;min-width:200px;" />
+          <button type="button" class="btn primary" id="btnValiderMdp">Déverrouiller</button>
+        </div>
+        <div id="mdpBanner" class="hidden banner"></div>
+      </div>
+
+      <div id="listePanel" class="hidden">
+        <!-- TABLEAU 1 : 1ÈRES DEMANDES (CV, LETTRE, CNI, PERMIS) -->
+        <div class="panel tint-teal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="chip teal">Étape 1 • Pré-sélection</span>
+              <h2 style="margin:6px 0 0;font-size:18px;">1ères demandes reçues (CV, lettre, carte d'identité &amp; permis)</h2>
+              <p class="sub">Clique sur <strong>Examiner</strong> pour voir les documents, <strong>Accepter</strong> pour débloquer le questionnaire, ou <strong>Fermer la demande</strong> pour la clore.</p>
+            </div>
+            <button type="button" class="btn" id="btnVerrouiller">Verrouiller</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Réf / Date</th>
+                  <th>Membre Discord</th>
+                  <th>Pièces</th>
+                  <th>Statut / Refus</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPreCandidatures"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLEAU 2 : QUESTIONNAIRES COMPLETS -->
+        <div class="panel">
+          <h2 style="margin:0;font-size:18px;">Questionnaires complets reçus (Étape 2)</h2>
+          <p class="sub">1er refus = 2e chance accordée • 2e refus = dossier fermé automatiquement.</p>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Salon / Date</th>
+                  <th>Discord HRP</th>
+                  <th>Candidat RP</th>
+                  <th>Poste</th>
+                  <th>Statut / Refus</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCandidatures"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FENÊTRE MODALE D'UNE 1ÈRE DEMANDE (CV + LETTRE + PHOTOS CNI & PERMIS) -->
+  <div id="preDossierModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <div class="chips" style="margin-bottom:6px;">
+            <span class="chip teal" id="preModalSalon"></span>
+            <span class="chip blue" id="preModalStatutChip">En attente</span>
+            <span class="chip indigo" id="preModalRefusChip">0/2 refus</span>
+          </div>
+          <h3 id="preModalTitre" style="margin:0;font-size:19px;">1ère demande candidat</h3>
+          <p id="preModalSousTitre" class="sub" style="margin-top:2px;"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn danger" id="btnSupprimerPreModal">Fermer la demande</button>
+          <button type="button" class="btn" id="btnFermerPreModal">✕ Fermer</button>
+        </div>
+      </div>
+
+      <div class="qa-item cat-info">
+        <div class="qa-q">CV du candidat</div>
+        <p class="qa-a" id="preModalCv"></p>
+      </div>
+
+      <div class="qa-item cat-motiv">
+        <div class="qa-q">Lettre de motivation</div>
+        <p class="qa-a" id="preModalLettre"></p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="qa-item cat-savoir" style="margin-bottom:0;">
+          <div class="qa-q">Photo Carte d'identité</div>
+          <img id="preModalCniImg" class="doc-photo" alt="Carte d'identité" />
+        </div>
+        <div class="qa-item cat-scen" style="margin-bottom:0;">
+          <div class="qa-q">Photo Permis de conduire</div>
+          <img id="preModalPermisImg" class="doc-photo" alt="Permis de conduire" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label for="preModalNoteInput">Note / motif (visible par le candidat)</label>
+        <input type="text" id="preModalNoteInput" placeholder="Ex : Bienvenue, tu peux passer au questionnaire / Photo permis illisible..." />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn success" id="btnAccepterPreModal">✓ Accepter (débloquer le questionnaire)</button>
+        <button type="button" class="btn danger" id="btnRefuserPreModal">✕ Refuser (2 essais max)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FENÊTRE MODALE D'UN DOSSIER QUESTIONNAIRE -->
+  <div id="dossierModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <div class="chips" style="margin-bottom:6px;">
+            <span class="chip blue" id="modalSalon"></span>
+            <span class="chip teal" id="modalPoste"></span>
+            <span class="chip indigo" id="modalRefusChip">0/2 refus</span>
+          </div>
+          <h3 id="modalTitre" style="margin:0;font-size:19px;">Dossier candidat</h3>
+          <p id="modalSousTitre" class="sub" style="margin-top:2px;"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn danger" id="btnFermerDossierModal">Fermer le dossier</button>
+          <button type="button" class="btn" id="btnFermerModal">✕ Fermer</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+        <label for="modalStatutSelect" style="margin:0;">Statut du dossier :</label>
+        <select id="modalStatutSelect" class="status-select attente" style="width:auto;"></select>
+      </div>
+
+      <div id="modalReponses"></div>
+
+      <div class="chat-box">
+        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée avec le candidat</div>
+        <div id="modalMessages" class="chat-messages"></div>
+        <form id="modalChatForm" class="chat-form">
+          <input type="text" id="modalMsgInput" placeholder="Écrire un message au candidat..." autocomplete="off" />
+          <button type="submit" class="btn teal" id="btnSendModalMsg">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATUTS_DISPONIBLES = ["En attente", "Entretien", "Validé", "Refusé"];
+    const trackedIds = ["discord", "identite", "age", "dispos", "poste", "q1", "q2", "q3", "q4", "q5", "s1", "s2", "s3", "motiv"];
+
+    let currentUser = null;
+    let currentPreApplication = null;
+    let questionnaireUnlocked = false;
+    let currentApplication = null;
+
+    let estAuthentifieRecruteur = false;
+    let listePreRecruteur = [];
+    let listeRecruteur = [];
+    let discordIdDossierOuvert = null;
+    let discordIdPreOuvert = null;
+
+    let selectedIdCardDataUrl = "";
+    let selectedDriverLicenseDataUrl = "";
+
+    function esc(s) {
+      return String(s || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function showGlobalBanner(text, type = "ok") {
+      const b = document.getElementById("globalBanner");
+      b.textContent = text;
+      b.className = "banner " + (type === "err" ? "err" : type === "warn" ? "warn" : "ok");
+      b.classList.remove("hidden");
+    }
+
+    function hideGlobalBanner() {
+      document.getElementById("globalBanner").classList.add("hidden");
+    }
+
+    function getStatutClass(statut, closed = false) {
+      if (closed || String(statut || "").startsWith("Fermé") || String(statut || "").startsWith("Refusé")) return "refuse";
+      if (statut === "Accepté" || statut === "Validé") return "valide";
+      if (statut === "Entretien") return "entretien";
+      return "attente";
+    }
+
+    function buildStatutOptionsHtml(currentStatut) {
+      const baseOption = String(currentStatut || "").startsWith("Refusé") || String(currentStatut || "").startsWith("Fermé")
+        ? "Refusé"
+        : currentStatut;
+      return STATUTS_DISPONIBLES.map(
+        (st) => `<option value="${esc(st)}" ${st === baseOption ? "selected" : ""}>${esc(st)}</option>`
+      ).join("");
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Lecture fichier impossible"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("idCardFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const img = document.getElementById("cniPreview");
+      if (!file) {
+        selectedIdCardDataUrl = "";
+        if (!currentPreApplication?.hasIdCard) img.classList.add("hidden");
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showGlobalBanner("La photo de carte d'identité dépasse 8 Mo.", "err");
+        e.target.value = "";
+        return;
+      }
+      selectedIdCardDataUrl = await readFileAsDataUrl(file);
+      img.src = selectedIdCardDataUrl;
+      img.classList.remove("hidden");
+    });
+
+    document.getElementById("driverLicenseFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const img = document.getElementById("permisPreview");
+      if (!file) {
+        selectedDriverLicenseDataUrl = "";
+        if (!currentPreApplication?.hasDriverLicense) img.classList.add("hidden");
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showGlobalBanner("La photo de permis de conduire dépasse 8 Mo.", "err");
+        e.target.value = "";
+        return;
+      }
+      selectedDriverLicenseDataUrl = await readFileAsDataUrl(file);
+      img.src = selectedDriverLicenseDataUrl;
+      img.classList.remove("hidden");
+    });
+
+    function majBadges() {
+      const badgeCandidat = document.getElementById("badgeStatutCandidat");
+      if (currentApplication) {
+        const st = currentApplication.status || "En attente";
+        badgeCandidat.textContent = st;
+        badgeCandidat.className = "chip " + (
+          st === "Validé" ? "green" :
+          getStatutClass(st, currentApplication.closed) === "refuse" ? "red" :
+          st === "Entretien" ? "blue" : "amber"
+        );
+        badgeCandidat.classList.remove("hidden");
+      } else {
+        badgeCandidat.classList.add("hidden");
+      }
+
+      const badgeRecruteur = document.getElementById("badgeEnAttente");
+      if (!estAuthentifieRecruteur) {
+        badgeRecruteur.textContent = "🔒";
+      } else {
+        const preEnAttente = listePreRecruteur.filter((p) => !p.closed && (p.status || "En attente") === "En attente").length;
+        const appEnAttente = listeRecruteur.filter((c) => !c.closed && (c.status || "En attente") === "En attente").length;
+        badgeRecruteur.textContent = String(preEnAttente + appEnAttente);
+      }
+    }
+
+    function majProgression() {
+      let filled = 0;
+      trackedIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && String(el.value || "").trim() !== "") filled++;
+      });
+      const pct = Math.round((filled / trackedIds.length) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = pct + "% complété";
+    }
+
+    function selectionnerPoste(role) {
+      document.getElementById("poste").value = role || "";
+      document.querySelectorAll(".role-card").forEach((c) => {
+        c.classList.toggle("selected", Boolean(role) && c.dataset.role === role);
+      });
+      majProgression();
+    }
+
+    document.querySelectorAll(".role-card").forEach((card) => {
+      card.addEventListener("click", () => selectionnerPoste(card.dataset.role));
+    });
+
+    trackedIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", majProgression);
+    });
+
+    const tabForm = document.getElementById("tabForm");
+    const tabDiscussion = document.getElementById("tabDiscussion");
+    const tabRecruteur = document.getElementById("tabRecruteur");
+
+    const vueForm = document.getElementById("vueForm");
+    const vueDiscussion = document.getElementById("vueDiscussion");
+    const vueRecruteur = document.getElementById("vueRecruteur");
+
+    function activerOnglet(nom) {
+      tabForm.classList.toggle("active", nom === "form");
+      tabDiscussion.classList.toggle("active", nom === "discussion");
+      tabRecruteur.classList.toggle("active", nom === "recruteur");
+
+      vueForm.classList.toggle("hidden", nom !== "form");
+      vueDiscussion.classList.toggle("hidden", nom !== "discussion");
+      vueRecruteur.classList.toggle("hidden", nom !== "recruteur");
+
+      majBadges();
+      if (nom === "discussion") renderDiscussion();
+      if (nom === "recruteur") majVueRecruteur();
+    }
+
+    tabForm.addEventListener("click", () => activerOnglet("form"));
+    tabDiscussion.addEventListener("click", () => activerOnglet("discussion"));
+    tabRecruteur.addEventListener("click", () => activerOnglet("recruteur"));
+    document.getElementById("btnAllerFormulaire").addEventListener("click", () => activerOnglet("form"));
+
+    function renderBulles(messages) {
+      if (!messages || !messages.length) {
+        return '<div class="meta-note">Aucun message pour le moment.</div>';
+      }
+      return messages.map((m) => {
+        const cls = m.type === "systeme" ? "systeme" : (m.auteur === "Recruteur" ? "recruteur" : "candidat");
+        return `
+          <div class="msg-bubble ${cls}">
+            <div class="msg-meta">${esc(m.auteur || "Système")} • ${esc(m.heure || "")}</div>
+            <div>${esc(m.texte || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDiscussion() {
+      const emptyPanel = document.getElementById("discussionEmptyPanel");
+      const activePanel = document.getElementById("discussionActivePanel");
+      const container = document.getElementById("candidatMessages");
+
+      if (!currentApplication) {
+        emptyPanel.classList.remove("hidden");
+        activePanel.classList.add("hidden");
+        return;
+      }
+
+      emptyPanel.classList.add("hidden");
+      activePanel.classList.remove("hidden");
+
+      const st = currentApplication.status || "En attente";
+      document.getElementById("activeSalonLabel").textContent = currentApplication.salon;
+      document.getElementById("discussionMeta").textContent =
+        "Dernière mise à jour : " + (currentApplication.submittedAt || "—");
+
+      const chip = document.getElementById("candidatStatutChip");
+      chip.textContent = "Statut : " + st;
+      chip.className = "status-badge " + getStatutClass(st, currentApplication.closed);
+
+      container.innerHTML = renderBulles(currentApplication.messages);
+      container.scrollTop = container.scrollHeight;
+
+      const msgInput = document.getElementById("candidatMsgInput");
+      const msgBtn = document.getElementById("btnSendCandidatMsg");
+      msgInput.disabled = Boolean(currentApplication.closed);
+      msgBtn.disabled = Boolean(currentApplication.closed);
+      msgInput.placeholder = currentApplication.closed
+        ? "Dossier fermé (2/2 refus)."
+        : "Écrire un message à un recruteur...";
+    }
+
+    function appliquerEtatPreCandidature(pre) {
+      const formPre = document.getElementById("formPreCandidature");
+      const preFields = document.getElementById("preFieldsContainer");
+      const salonChip = document.getElementById("preSalonChip");
+      const chancesChip = document.getElementById("preChancesChip");
+      const statutBadge = document.getElementById("preStatutBadge");
+      const reviewBanner = document.getElementById("preReviewBanner");
+      const submitBtn = document.getElementById("btnSubmitPre");
+      const lockedCard = document.getElementById("questionnaireLockedCard");
+      const lockedText = document.getElementById("questionnaireLockedText");
+      const unlockedWrap = document.getElementById("questionnaireUnlockedWrap");
+
+      if (!pre) {
+        formPre.classList.remove("hidden");
+        preFields.classList.remove("hidden");
+        salonChip.classList.add("hidden");
+        chancesChip.textContent = "2 chances";
+        statutBadge.textContent = "Non envoyée";
+        statutBadge.className = "status-badge attente";
+        reviewBanner.classList.add("hidden");
+        submitBtn.textContent = "Envoyer ma 1ère demande";
+        document.getElementById("cniReqStar").classList.remove("hidden");
+        document.getElementById("permisReqStar").classList.remove("hidden");
+        lockedCard.classList.remove("hidden");
+        unlockedWrap.classList.add("hidden");
+        lockedText.textContent =
+          "Ta 1ère demande (CV, lettre de motivation, photo de carte d'identité et permis de conduire) doit d'abord être envoyée puis Acceptée par un recruteur avant d'accéder au questionnaire.";
+        return;
+      }
+
+      const refus = Number(pre.refusalCount || 0);
+      const restantes = Math.max(0, 2 - refus);
+      chancesChip.textContent = pre.closed ? "Dossier fermé" : `${restantes} chance${restantes > 1 ? "s" : ""} restante${restantes > 1 ? "s" : ""}`;
+
+      salonChip.textContent = pre.salon;
+      salonChip.classList.remove("hidden");
+
+      const st = pre.status || "En attente";
+      statutBadge.textContent = st;
+      statutBadge.className = "status-badge " + getStatutClass(st, pre.closed);
+
+      // Dès que la 1ère demande est acceptée, on masque la 1ère partie côté candidat pour laisser uniquement la 2e partie (questionnaire)
+      if (st === "Accepté" && !pre.closed) {
+        formPre.classList.add("hidden");
+        lockedCard.classList.add("hidden");
+        unlockedWrap.classList.remove("hidden");
+        return;
+      }
+
+      formPre.classList.remove("hidden");
+      document.getElementById("cvText").value = pre.cvText || "";
+      document.getElementById("coverLetter").value = pre.coverLetter || "";
+
+      if (pre.hasIdCard) {
+        document.getElementById("cniReqStar").classList.add("hidden");
+        document.getElementById("cniCurrentNote").textContent = "Carte d'identité enregistrée (choisis un fichier uniquement pour la remplacer).";
+      }
+      if (pre.hasDriverLicense) {
+        document.getElementById("permisReqStar").classList.add("hidden");
+        document.getElementById("permisCurrentNote").textContent = "Permis de conduire enregistré (choisis un fichier uniquement pour le remplacer).";
+      }
+
+      lockedCard.classList.remove("hidden");
+      unlockedWrap.classList.add("hidden");
+
+      if (pre.closed || refus >= 2) {
+        preFields.classList.add("hidden");
+        reviewBanner.textContent = "Ta 1ère demande a été refusée 2 fois (2/2) : le dossier est fermé." + (pre.reviewNote ? " Motif : " + pre.reviewNote : "");
+        reviewBanner.className = "banner err";
+        reviewBanner.classList.remove("hidden");
+        lockedText.textContent = "Dossier fermé suite à 2 refus.";
+      } else if (refus === 1 || String(st).startsWith("Refusé")) {
+        preFields.classList.remove("hidden");
+        submitBtn.textContent = "Renvoyer ma 1ère demande (2e chance)";
+        reviewBanner.textContent = "1er refus (1/2) — Il te reste une 2e chance !" + (pre.reviewNote ? " Motif : " + pre.reviewNote : "");
+        reviewBanner.className = "banner warn";
+        reviewBanner.classList.remove("hidden");
+        lockedText.textContent = "Le questionnaire est verrouillé tant que ta 2e chance de 1ère demande n'a pas été acceptée.";
+      } else {
+        preFields.classList.remove("hidden");
+        submitBtn.textContent = "Mettre à jour ma 1ère demande";
+        reviewBanner.textContent = "1ère demande envoyée le " + (pre.submittedAt || "") + " — En attente de validation par un recruteur.";
+        reviewBanner.className = "banner warn";
+        reviewBanner.classList.remove("hidden");
+        lockedText.textContent = "Le questionnaire est verrouillé en attendant que l'équipe de recrutement accepte ta 1ère demande.";
+      }
+    }
+
+    function appliquerDossierAuFormulaire(app) {
+      const resumeBox = document.getElementById("dossierResumeBox");
+      const chancesChip = document.getElementById("appChancesChip");
+      const submitBtn = document.getElementById("btnSubmitForm");
+      const closedBanner = document.getElementById("appClosedBanner");
+
+      if (!app) {
+        resumeBox.textContent = "Nouveau questionnaire";
+        chancesChip.textContent = "2 chances";
+        submitBtn.textContent = "Envoyer mon questionnaire";
+        submitBtn.disabled = false;
+        closedBanner.classList.add("hidden");
+        if (currentUser) {
+          const discordField = document.getElementById("discord");
+          if (!discordField.value) {
+            discordField.value = currentUser.tag || currentUser.username || "";
+          }
+        }
+        majProgression();
+        return;
+      }
+
+      const refus = Number(app.refusalCount || 0);
+      const restantes = Math.max(0, 2 - refus);
+      chancesChip.textContent = app.closed ? "Dossier fermé" : `${restantes} chance${restantes > 1 ? "s" : ""} restante${restantes > 1 ? "s" : ""}`;
+      resumeBox.textContent = "Salon " + app.salon + " • " + (app.status || "En attente");
+
+      const d = app.data || {};
+      document.getElementById("discord").value = d.discord || currentUser?.tag || currentUser?.username || "";
+      document.getElementById("identite").value = d.identite || "";
+      document.getElementById("age").value = d.age || "";
+      document.getElementById("dispos").value = d.dispos || "";
+      document.getElementById("experience").value = d.experience || "";
+      selectionnerPoste(d.poste || "");
+      document.getElementById("q1").value = d.q1 || "";
+      document.getElementById("q2").value = d.q2 || "";
+      document.getElementById("q3").value = d.q3 || "";
+      document.getElementById("q4").value = d.q4 || "";
+      document.getElementById("q5").value = d.q5 || "";
+      document.getElementById("s1").value = d.s1 || "";
+      document.getElementById("s2").value = d.s2 || "";
+      document.getElementById("s3").value = d.s3 || "";
+      document.getElementById("motiv").value = d.motiv || "";
+      document.getElementById("remarques").value = d.remarques || "";
+      majProgression();
+
+      if (app.closed || refus >= 2) {
+        closedBanner.textContent = "Ton dossier a été refusé 2 fois (2/2) : le dossier est fermé.";
+        closedBanner.classList.remove("hidden");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Dossier fermé";
+      } else if (refus === 1) {
+        closedBanner.textContent = "1er refus (1/2) : tu as encore une 2e chance pour modifier et renvoyer ton questionnaire.";
+        closedBanner.className = "banner warn";
+        closedBanner.classList.remove("hidden");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Renvoyer mon questionnaire (2e chance)";
+      } else {
+        closedBanner.classList.add("hidden");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Mettre à jour mon questionnaire";
+      }
+    }
+
+    async function chargerSession() {
+      const res = await fetch("/api/me");
+      const data = await res.json();
+
+      estAuthentifieRecruteur = Boolean(data.isRecruiter);
+
+      const guestBox = document.getElementById("guestAuthBox");
+      const userBox = document.getElementById("userAuthBox");
+      const guestBtnWrap = document.getElementById("guestLoginBtnWrap");
+      const gatePanel = document.getElementById("gatePanel");
+      const formWrap = document.getElementById("memberFormWrap");
+
+      if (!data.authenticated || !data.user) {
+        currentUser = null;
+        currentPreApplication = null;
+        questionnaireUnlocked = false;
+        currentApplication = null;
+        guestBox.classList.remove("hidden");
+        userBox.classList.add("hidden");
+        guestBtnWrap.classList.remove("hidden");
+        gatePanel.classList.remove("hidden");
+        formWrap.classList.add("hidden");
+        document.getElementById("gateTitle").textContent = "Connexion Discord nécessaire";
+        document.getElementById("gateText").textContent =
+          "Clique sur « Connexion avec Discord » pour vérifier ton appartenance au serveur et envoyer ta 1ère demande.";
+      } else {
+        currentUser = data.user;
+        currentPreApplication = data.preApplication || null;
+        questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
+        currentApplication = data.application || null;
+
+        guestBox.classList.add("hidden");
+        userBox.classList.remove("hidden");
+        guestBtnWrap.classList.add("hidden");
+        document.getElementById("userName").textContent = currentUser.username;
+        const avatarEl = document.getElementById("userAvatar");
+        if (currentUser.avatar) {
+          avatarEl.src = currentUser.avatar;
+          avatarEl.classList.remove("hidden");
+        } else {
+          avatarEl.classList.add("hidden");
+        }
+
+        if (!currentUser.inGuild) {
+          gatePanel.classList.remove("hidden");
+          formWrap.classList.add("hidden");
+          document.getElementById("gateTitle").textContent = "Membre non détecté sur le serveur Discord SAMU 93";
+          document.getElementById("gateText").textContent =
+            "Ton compte est bien connecté, mais il n'a pas été trouvé sur le serveur SAMU 93. Rejoins le serveur puis reconnecte-toi.";
+        } else {
+          gatePanel.classList.add("hidden");
+          formWrap.classList.remove("hidden");
+          appliquerEtatPreCandidature(currentPreApplication);
+          appliquerDossierAuFormulaire(currentApplication);
+        }
+      }
+
+      if (estAuthentifieRecruteur) {
+        await chargerCandidaturesRecruteur();
+      }
+      majBadges();
+      renderDiscussion();
+    }
+
+    function verifierErreurQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("authError");
+      if (!err) return;
+      const msgs = {
+        state_invalid: "La session de connexion Discord a expiré. Réessaie.",
+        token_failed: "Échec de l'échange de jeton auprès de Discord.",
+        user_failed: "Impossible de récupérer ton profil Discord.",
+        not_in_guild: "Tu dois être présent sur le serveur Discord SAMU 93 pour accéder au recrutement.",
+        server_error: "Erreur serveur lors de l'authentification Discord.",
+      };
+      showGlobalBanner(msgs[err] || "Erreur de connexion Discord.", "err");
+      window.history.replaceState({}, "", "/");
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await fetch("/auth/logout", { method: "POST" });
+      hideGlobalBanner();
+      await chargerSession();
+    });
+
+    // Envoi de la 1ère demande (CV, lettre, photo CNI, photo permis)
+    document.getElementById("formPreCandidature").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const banner = document.getElementById("preBanner");
+      const cvText = document.getElementById("cvText").value.trim();
+      const coverLetter = document.getElementById("coverLetter").value.trim();
+
+      if (!selectedIdCardDataUrl && !currentPreApplication?.hasIdCard) {
+        banner.textContent = "Merci de sélectionner la photo de ta carte d'identité.";
+        banner.className = "banner err";
+        banner.classList.remove("hidden");
+        return;
+      }
+      if (!selectedDriverLicenseDataUrl && !currentPreApplication?.hasDriverLicense) {
+        banner.textContent = "Merci de sélectionner la photo de ton permis de conduire.";
+        banner.className = "banner err";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitPre");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/pre-application", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cvText,
+            coverLetter,
+            idCardDataUrl: selectedIdCardDataUrl,
+            driverLicenseDataUrl: selectedDriverLicenseDataUrl,
+          }),
+        });
+        const out = await res.json();
+        if (!res.ok) {
+          banner.textContent = out.error || "Erreur lors de l'envoi de la 1ère demande.";
+          banner.className = "banner err";
+          banner.classList.remove("hidden");
+          return;
+        }
+
+        selectedIdCardDataUrl = "";
+        selectedDriverLicenseDataUrl = "";
+        document.getElementById("idCardFile").value = "";
+        document.getElementById("driverLicenseFile").value = "";
+        document.getElementById("cniPreview").classList.add("hidden");
+        document.getElementById("permisPreview").classList.add("hidden");
+
+        currentPreApplication = out.preApplication;
+        questionnaireUnlocked = Boolean(out.questionnaireUnlocked);
+        appliquerEtatPreCandidature(currentPreApplication);
+
+        if (estAuthentifieRecruteur) {
+          await chargerCandidaturesRecruteur();
+        }
+
+        banner.textContent = "1ère demande enregistrée (" + currentPreApplication.salon + ") ! Un recruteur va l'examiner pour débloquer ton questionnaire.";
+        banner.className = "banner ok";
+        banner.classList.remove("hidden");
+      } catch {
+        banner.textContent = "Erreur réseau lors de l'envoi de la 1ère demande.";
+        banner.className = "banner err";
+        banner.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Envoi du questionnaire complet (étape 2)
+    document.getElementById("formSamu").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const banner = document.getElementById("formBanner");
+      const posteVal = document.getElementById("poste").value;
+
+      if (!posteVal) {
+        banner.textContent = "Merci de sélectionner un poste souhaité.";
+        banner.className = "banner err";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      const payload = {
+        discord: document.getElementById("discord").value.trim(),
+        identite: document.getElementById("identite").value.trim(),
+        age: document.getElementById("age").value.trim(),
+        dispos: document.getElementById("dispos").value.trim(),
+        experience: document.getElementById("experience").value.trim(),
+        poste: posteVal,
+        q1: document.getElementById("q1").value.trim(),
+        q2: document.getElementById("q2").value.trim(),
+        q3: document.getElementById("q3").value.trim(),
+        q4: document.getElementById("q4").value.trim(),
+        q5: document.getElementById("q5").value.trim(),
+        s1: document.getElementById("s1").value.trim(),
+        s2: document.getElementById("s2").value.trim(),
+        s3: document.getElementById("s3").value.trim(),
+        motiv: document.getElementById("motiv").value.trim(),
+        remarques: document.getElementById("remarques").value.trim(),
+      };
+
+      const btn = document.getElementById("btnSubmitForm");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/application", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!res.ok) {
+          banner.textContent = out.error || "Erreur lors de l'enregistrement du questionnaire.";
+          banner.className = "banner err";
+          banner.classList.remove("hidden");
+          return;
+        }
+
+        currentApplication = out.application;
+        appliquerDossierAuFormulaire(currentApplication);
+        majBadges();
+        renderDiscussion();
+        if (estAuthentifieRecruteur) {
+          await chargerCandidaturesRecruteur();
+        }
+
+        banner.textContent = "Questionnaire enregistré dans SQLite (Salon " + currentApplication.salon + ") ! Ouvre « Discussion privée » pour échanger.";
+        banner.className = "banner ok";
+        banner.classList.remove("hidden");
+      } catch {
+        banner.textContent = "Erreur réseau lors de l'envoi du questionnaire.";
+        banner.className = "banner err";
+        banner.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("candidatChatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("candidatMsgInput");
+      const texte = input.value.trim();
+      if (!texte || !currentApplication || currentApplication.closed) return;
+
+      input.value = "";
+      const res = await fetch("/api/application/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texte }),
+      });
+      const out = await res.json();
+      if (res.ok && out.messages) {
+        currentApplication.messages = out.messages;
+        renderDiscussion();
+        if (estAuthentifieRecruteur) {
+          await chargerCandidaturesRecruteur();
+          if (discordIdDossierOuvert === currentApplication.discordId) {
+            renderModalContenu();
+          }
+        }
+      } else {
+        showGlobalBanner(out.error || "Impossible d'envoyer le message.", "err");
+      }
+    });
+
+    // --- ESPACE RECRUTEUR ---
+    const loginPanel = document.getElementById("loginPanel");
+    const listePanel = document.getElementById("listePanel");
+    const mdpBanner = document.getElementById("mdpBanner");
+
+    async function chargerCandidaturesRecruteur() {
+      const res = await fetch("/api/recruiter/applications");
+      if (!res.ok) {
+        estAuthentifieRecruteur = false;
+        listePreRecruteur = [];
+        listeRecruteur = [];
+        majBadges();
+        return;
+      }
+      const out = await res.json();
+      listePreRecruteur = out.preApplications || [];
+      listeRecruteur = out.applications || [];
+      majBadges();
+      renderTableauPre();
+      renderTableau();
+    }
+
+    async function majVueRecruteur() {
+      majBadges();
+      if (estAuthentifieRecruteur) {
+        loginPanel.classList.add("hidden");
+        listePanel.classList.remove("hidden");
+        await chargerCandidaturesRecruteur();
+      } else {
+        loginPanel.classList.remove("hidden");
+        listePanel.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("btnValiderMdp").addEventListener("click", async () => {
+      const password = document.getElementById("mdpRecruteurInput").value;
+      const res = await fetch("/api/recruiter/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const out = await res.json();
+      if (res.ok && out.isRecruiter) {
+        estAuthentifieRecruteur = true;
+        mdpBanner.classList.add("hidden");
+        document.getElementById("mdpRecruteurInput").value = "";
+        await majVueRecruteur();
+      } else {
+        mdpBanner.textContent = out.error || "Mot de passe incorrect.";
+        mdpBanner.className = "banner err";
+        mdpBanner.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("mdpRecruteurInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnValiderMdp").click();
+      }
+    });
+
+    document.getElementById("btnVerrouiller").addEventListener("click", async () => {
+      await fetch("/api/recruiter/logout", { method: "POST" });
+      estAuthentifieRecruteur = false;
+      listePreRecruteur = [];
+      listeRecruteur = [];
+      fermerModal();
+      fermerPreModal();
+      await majVueRecruteur();
+    });
+
+    function renderTableauPre() {
+      const tbody = document.getElementById("tbodyPreCandidatures");
+      if (!listePreRecruteur.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Aucune 1ère demande enregistrée pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = listePreRecruteur.map((p) => {
+        const st = p.status || "En attente";
+        const refus = Number(p.refusalCount || 0);
+        return `
+          <tr>
+            <td><strong>${esc(p.salon)}</strong><br><span class="meta-note">${esc(p.submittedAt)}</span></td>
+            <td><strong>${esc(p.discordUsername)}</strong><br><span class="sub" style="font-size:11px;">ID: ${esc(p.discordId)}</span></td>
+            <td>
+              <span class="chip blue">CV + Lettre</span>
+              <span class="chip teal">${p.hasIdCard ? "CNI ✓" : "CNI ✕"}</span>
+              <span class="chip indigo">${p.hasDriverLicense ? "Permis ✓" : "Permis ✕"}</span>
+            </td>
+            <td>
+              <span class="status-badge ${getStatutClass(st, p.closed)}">${esc(st)}</span><br>
+              <span class="meta-note">${refus}/2 refus</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
+                <button type="button" class="btn success" onclick="changerStatutPre('${esc(p.discordId)}', 'Accepté')">Accepter</button>
+                <button type="button" class="btn danger" onclick="changerStatutPre('${esc(p.discordId)}', 'Refusé')">Refuser</button>
+                <button type="button" class="btn danger" onclick="fermerPreDemandeRecruteur('${esc(p.discordId)}')">Fermer la demande</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.ouvrirPreModal = function(discordId) {
+      discordIdPreOuvert = discordId;
+      const p = listePreRecruteur.find((item) => item.discordId === discordId);
+      if (!p) return;
+
+      const st = p.status || "En attente";
+      const refus = Number(p.refusalCount || 0);
+      document.getElementById("preModalSalon").textContent = p.salon;
+      const stChip = document.getElementById("preModalStatutChip");
+      stChip.textContent = st;
+      stChip.className = "chip " + (st === "Accepté" ? "green" : getStatutClass(st, p.closed) === "refuse" ? "red" : "amber");
+
+      document.getElementById("preModalRefusChip").textContent = `${refus}/2 refus`;
+      document.getElementById("preModalTitre").textContent = "1ère demande — " + (p.discordUsername || p.discordId);
+      document.getElementById("preModalSousTitre").textContent = "Envoyée le " + (p.submittedAt || "—");
+      document.getElementById("preModalCv").textContent = p.cvText || "—";
+      document.getElementById("preModalLettre").textContent = p.coverLetter || "—";
+      document.getElementById("preModalNoteInput").value = p.reviewNote || "";
+
+      const ts = Date.now();
+      document.getElementById("preModalCniImg").src =
+        `/api/recruiter/pre-applications/${encodeURIComponent(p.discordId)}/doc/id-card?t=${ts}`;
+      document.getElementById("preModalPermisImg").src =
+        `/api/recruiter/pre-applications/${encodeURIComponent(p.discordId)}/doc/driver-license?t=${ts}`;
+
+      document.getElementById("preDossierModal").classList.remove("hidden");
+    };
+
+    function fermerPreModal() {
+      discordIdPreOuvert = null;
+      document.getElementById("preDossierModal").classList.add("hidden");
+    }
+
+    document.getElementById("btnFermerPreModal").addEventListener("click", fermerPreModal);
+    document.getElementById("preDossierModal").addEventListener("click", (e) => {
+      if (e.target.id === "preDossierModal") fermerPreModal();
+    });
+
+    window.changerStatutPre = async function(discordId, nouveauStatut, noteOverride = null) {
+      const reviewNote =
+        noteOverride !== null
+          ? noteOverride
+          : (discordIdPreOuvert === discordId ? document.getElementById("preModalNoteInput").value.trim() : "");
+
+      const res = await fetch(`/api/recruiter/pre-applications/${encodeURIComponent(discordId)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nouveauStatut, reviewNote }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        showGlobalBanner(out.error || "Impossible de mettre à jour la 1ère demande.", "err");
+        return;
+      }
+
+      if (currentUser && currentUser.id === discordId) {
+        currentPreApplication = out.preApplication;
+        questionnaireUnlocked = currentPreApplication.status === "Accepté" && !currentPreApplication.closed;
+        appliquerEtatPreCandidature(currentPreApplication);
+      }
+
+      await chargerCandidaturesRecruteur();
+      if (discordIdPreOuvert === discordId) {
+        window.ouvrirPreModal(discordId);
+      }
+    };
+
+    window.fermerPreDemandeRecruteur = async function(discordId) {
+      const p = listePreRecruteur.find((item) => item.discordId === discordId);
+      if (!p) return;
+      if (!confirm("Fermer et supprimer définitivement la 1ère demande (CV, lettre, CNI et permis) de " + (p.discordUsername || p.salon) + " ?")) {
+        return;
+      }
+
+      const res = await fetch(`/api/recruiter/pre-applications/${encodeURIComponent(discordId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        showGlobalBanner("Impossible de fermer cette 1ère demande.", "err");
+        return;
+      }
+
+      if (discordIdPreOuvert === discordId) {
+        fermerPreModal();
+      }
+      if (currentUser && currentUser.id === discordId) {
+        currentPreApplication = null;
+        questionnaireUnlocked = false;
+        appliquerEtatPreCandidature(null);
+      }
+      await chargerCandidaturesRecruteur();
+    };
+
+    document.getElementById("btnAccepterPreModal").addEventListener("click", () => {
+      if (discordIdPreOuvert) {
+        window.changerStatutPre(
+          discordIdPreOuvert,
+          "Accepté",
+          document.getElementById("preModalNoteInput").value.trim()
+        );
+      }
+    });
+
+    document.getElementById("btnRefuserPreModal").addEventListener("click", () => {
+      if (discordIdPreOuvert) {
+        window.changerStatutPre(
+          discordIdPreOuvert,
+          "Refusé",
+          document.getElementById("preModalNoteInput").value.trim()
+        );
+      }
+    });
+
+    document.getElementById("btnSupprimerPreModal").addEventListener("click", () => {
+      if (discordIdPreOuvert) window.fermerPreDemandeRecruteur(discordIdPreOuvert);
+    });
+
+    window.changerStatutDossier = async function(discordId, nouveauStatut) {
+      const res = await fetch(`/api/recruiter/applications/${encodeURIComponent(discordId)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nouveauStatut }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        showGlobalBanner(out.error || "Impossible de mettre à jour le statut.", "err");
+        return;
+      }
+
+      if (currentApplication && currentApplication.discordId === discordId) {
+        currentApplication = out.application;
+        appliquerDossierAuFormulaire(currentApplication);
+        majBadges();
+        renderDiscussion();
+      }
+
+      await chargerCandidaturesRecruteur();
+      if (discordIdDossierOuvert === discordId) {
+        renderModalContenu();
+      }
+    };
+
+    window.fermerDossierRecruteur = async function(discordId) {
+      const c = listeRecruteur.find((item) => item.discordId === discordId);
+      if (!c) return;
+      const nom = c.data?.identite || c.salon || "ce dossier";
+      if (!confirm("Voulez-vous vraiment fermer et retirer définitivement le dossier de " + nom + " ?")) {
+        return;
+      }
+
+      const res = await fetch(`/api/recruiter/applications/${encodeURIComponent(discordId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        showGlobalBanner("Impossible de fermer ce dossier.", "err");
+        return;
+      }
+
+      if (currentApplication && currentApplication.discordId === discordId) {
+        currentApplication = null;
+        appliquerDossierAuFormulaire(null);
+        majBadges();
+        renderDiscussion();
+      }
+
+      if (discordIdDossierOuvert === discordId) {
+        fermerModal();
+      }
+
+      await chargerCandidaturesRecruteur();
+    };
+
+    window.ouvrirModalDossier = function(discordId) {
+      discordIdDossierOuvert = discordId;
+      document.getElementById("dossierModal").classList.remove("hidden");
+      renderModalContenu();
+    };
+
+    function fermerModal() {
+      discordIdDossierOuvert = null;
+      document.getElementById("dossierModal").classList.add("hidden");
+    }
+
+    document.getElementById("btnFermerModal").addEventListener("click", fermerModal);
+    document.getElementById("btnFermerDossierModal").addEventListener("click", () => {
+      if (discordIdDossierOuvert) window.fermerDossierRecruteur(discordIdDossierOuvert);
+    });
+    document.getElementById("dossierModal").addEventListener("click", (e) => {
+      if (e.target.id === "dossierModal") fermerModal();
+    });
+
+    function renderModalContenu() {
+      if (!discordIdDossierOuvert) return;
+      const c = listeRecruteur.find((item) => item.discordId === discordIdDossierOuvert);
+      if (!c) return;
+
+      const d = c.data || {};
+      const currentStatut = c.status || "En attente";
+      const refus = Number(c.refusalCount || 0);
+
+      document.getElementById("modalSalon").textContent = c.salon || "—";
+      document.getElementById("modalPoste").textContent = d.poste || "—";
+      document.getElementById("modalRefusChip").textContent = `${refus}/2 refus`;
+      document.getElementById("modalTitre").textContent = (d.identite || c.discordUsername || "Candidat") + " (" + (d.age || "?") + " ans)";
+      document.getElementById("modalSousTitre").textContent =
+        "Discord : " + (d.discord || c.discordUsername || "—") + " • Dispos : " + (d.dispos || "—") + " • Envoyé le " + (c.submittedAt || "—");
+
+      const sel = document.getElementById("modalStatutSelect");
+      sel.innerHTML = buildStatutOptionsHtml(currentStatut);
+      sel.className = "status-select " + getStatutClass(currentStatut, c.closed);
+      sel.onchange = () => window.changerStatutDossier(c.discordId, sel.value);
+
+      const items = [
+        ["cat-info", "Expérience RP antérieure", d.experience || "—"],
+        ["cat-savoir", "Q1 : Acronyme SAMU & numéro d'urgence", d.q1],
+        ["cat-savoir", "Q2 : Différence SAMU, SMUR et BSPP / SDIS 93", d.q2],
+        ["cat-savoir", "Q3 : Rôle principal d'un ARM lors d'un appel au 15", d.q3],
+        ["cat-savoir", "Q4 : 3 équipements de base dans une UMH", d.q4],
+        ["cat-savoir", "Q5 : Acronyme PLS et cas d'utilisation", d.q5],
+        ["cat-scen", "Scénario 1 : Appel au 15 / ARM (Bobigny - Pablo Picasso)", d.s1],
+        ["cat-scen", "Scénario 2 : Coordination terrain (A3 + BSPP)", d.s2],
+        ["cat-scen", "Scénario 3 : Patient difficile en cellule sanitaire", d.s3],
+        ["cat-motiv", "Motivations (SAMU 93 / CHU Avicenne)", d.motiv],
+        ["cat-motiv", "Remarques ou questions", d.remarques || "—"]
+      ];
+
+      document.getElementById("modalReponses").innerHTML = items.map(([cat, q, a]) => `
+        <div class="qa-item ${cat}">
+          <div class="qa-q">${esc(q)}</div>
+          <p class="qa-a">${esc(a)}</p>
+        </div>
+      `).join("");
+
+      const msgsBox = document.getElementById("modalMessages");
+      msgsBox.innerHTML = renderBulles(c.messages);
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    document.getElementById("modalChatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!discordIdDossierOuvert) return;
+      const input = document.getElementById("modalMsgInput");
+      const texte = input.value.trim();
+      if (!texte) return;
+
+      input.value = "";
+      const res = await fetch(`/api/recruiter/applications/${encodeURIComponent(discordIdDossierOuvert)}/message`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texte }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        showGlobalBanner(out.error || "Impossible d'envoyer le message.", "err");
+        return;
+      }
+
+      if (currentApplication && currentApplication.discordId === discordIdDossierOuvert) {
+        currentApplication = out.application;
+        renderDiscussion();
+      }
+      await chargerCandidaturesRecruteur();
+      renderModalContenu();
+    });
+
+    function renderTableau() {
+      const tbody = document.getElementById("tbodyCandidatures");
+      if (!listeRecruteur.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Aucun questionnaire complet enregistré pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = listeRecruteur.map((c) => {
+        const d = c.data || {};
+        const currentStatut = c.status || "En attente";
+        const refus = Number(c.refusalCount || 0);
+        return `
+          <tr>
+            <td><strong>${esc(c.salon || "—")}</strong><br><span class="meta-note">${esc(c.submittedAt || "—")}</span></td>
+            <td>${esc(d.discord || c.discordUsername || "—")}</td>
+            <td><strong>${esc(d.identite || "—")}</strong> (${esc(d.age || "?")} ans)<br><span class="meta-note">${esc(d.dispos || "—")}</span></td>
+            <td><span class="chip blue">${esc(d.poste || "—")}</span></td>
+            <td>
+              <select class="status-select ${getStatutClass(currentStatut, c.closed)}" onchange="changerStatutDossier('${esc(c.discordId)}', this.value)">
+                ${buildStatutOptionsHtml(currentStatut)}
+              </select><br>
+              <span class="meta-note">${refus}/2 refus</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn primary" onclick="ouvrirModalDossier('${esc(c.discordId)}')">Ouvrir le dossier</button>
+                <button type="button" class="btn danger" onclick="fermerDossierRecruteur('${esc(c.discordId)}')">Fermer le dossier</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    verifierErreurQuery();
+    chargerSession();
+  </script>
+</body>
+</html>

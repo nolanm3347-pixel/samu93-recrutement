@@ -1,0 +1,4 @@
+node_modules/
+.env
+samu93.db
+uploads/
