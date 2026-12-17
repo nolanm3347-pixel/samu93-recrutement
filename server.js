@@ -1,4 +1,30 @@
 require("dotenv").config();
+
+async function sendDiscordLog(title, description, color = 0x3b82f6) {
+  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl) return;
+
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [
+          {
+            title,
+            description,
+            color,
+            timestamp: new Date().toISOString(),
+            footer: { text: "SAMU 93 — Recrutement" },
+          },
+        ],
+      }),
+    });
+  } catch (err) {
+    console.error("Erreur envoi log Discord :", err);
+  }
+}
+
 const express = require("express");
 const session = require("express-session");
 const Database = require("better-sqlite3");
@@ -386,6 +412,7 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   }
 
   const nowStr = new Date().toLocaleString("fr-FR");
+  const isUpdate = Boolean(existing);
 
   if (existing) {
     db.prepare(
@@ -429,6 +456,13 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   }
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(user.id);
+
+  sendDiscordLog(
+    isUpdate ? "✏️ 1ère demande mise à jour" : "📄 Nouvelle 1ère demande reçue",
+    `**Candidat :** ${user.username} (\`${user.id}\`)\n**Dossier :** \`${updated.salon}\`\n**Statut :** En attente`,
+    0x3b82f6
+  );
+
   res.json({
     ok: true,
     preApplication: formatPreRow(updated),
@@ -462,6 +496,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   const formData = req.body || {};
   const nowStr = new Date().toLocaleString("fr-FR");
   const heureStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const isUpdate = Boolean(existingApp);
 
   if (existingApp) {
     const messages = JSON.parse(existingApp.messages_json);
@@ -503,6 +538,13 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   }
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(user.id);
+
+  sendDiscordLog(
+    isUpdate ? "✏️ Questionnaire mis à jour" : "📋 Nouvelle candidature reçue",
+    `**Candidat :** ${user.username} (\`${user.id}\`)\n**Identité RP :** ${formData.identite || "Non renseignée"}\n**Salon :** \`${updated.salon}\`\n**Statut :** En attente`,
+    0x22c55e
+  );
+
   res.json({ ok: true, application: formatAppRow(updated) });
 });
 
@@ -631,6 +673,13 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
   ).run(finalStatus, refusalCount, closed ? 1 : 0, reviewNote, discordId);
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
+
+  sendDiscordLog(
+    closed ? "🔒 1ère demande fermée" : "📌 Statut 1ère demande mis à jour",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Dossier :** \`${row.salon}\`\n**Nouveau statut :** ${finalStatus}${reviewNote ? `\n**Note :** ${reviewNote}` : ""}`,
+    closed ? 0xef4444 : 0xf59e0b
+  );
+
   res.json({ ok: true, preApplication: formatPreRow(updated) });
 });
 
@@ -645,6 +694,13 @@ app.delete("/api/recruiter/pre-applications/:discordId", requireRecruiterAuth, (
   deleteFileIfExists(row.id_card_file);
   deleteFileIfExists(row.driver_license_file);
   db.prepare("DELETE FROM pre_applications WHERE discord_id = ?").run(discordId);
+
+  sendDiscordLog(
+    "🗑️ 1ère demande supprimée",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Dossier :** \`${row.salon}\``,
+    0xef4444
+  );
+
   res.json({ ok: true });
 });
 
@@ -698,6 +754,13 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
   ).run(nouveauStatut, refusalCount, closed ? 1 : 0, JSON.stringify(messages), discordId);
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
+
+  sendDiscordLog(
+    closed ? "🔒 Dossier fermé (2/2 refus)" : "📌 Statut candidature mis à jour",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Salon :** \`${row.salon}\`\n**Statut :** ${nouveauStatut}`,
+    closed ? 0xef4444 : 0x3b82f6
+  );
+
   res.json({ ok: true, application: formatAppRow(updated) });
 });
 
@@ -733,10 +796,19 @@ app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth,
 // Fermer / supprimer définitivement un dossier questionnaire (recruteur)
 app.delete("/api/recruiter/applications/:discordId", requireRecruiterAuth, (req, res) => {
   const { discordId } = req.params;
-  const info = db.prepare("DELETE FROM applications WHERE discord_id = ?").run(discordId);
-  if (info.changes === 0) {
+  const row = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
+  if (!row) {
     return res.status(404).json({ error: "Dossier introuvable." });
   }
+
+  db.prepare("DELETE FROM applications WHERE discord_id = ?").run(discordId);
+
+  sendDiscordLog(
+    "🗑️ Dossier de candidature supprimé",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Salon :** \`${row.salon}\``,
+    0xef4444
+  );
+
   res.json({ ok: true });
 });
 
