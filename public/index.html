@@ -763,6 +763,9 @@
         <button type="button" class="tab" id="tabRecruteur">
           Candidatures reçues (Recruteur) <span id="badgeEnAttente" class="chip blue">🔒</span>
         </button>
+        <button type="button" class="tab hidden" id="tabArchives">
+          Archives <span id="badgeArchives" class="chip indigo">0</span>
+        </button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn" id="btnToggleTheme" aria-label="Changer le thème">🌙 Mode sombre</button>
@@ -1067,7 +1070,7 @@
             <div>
               <span class="chip teal">Étape 1 • Pré-sélection</span>
               <h2 style="margin:6px 0 0;font-size:18px;">1ères demandes reçues (CV, lettre, carte d'identité &amp; permis)</h2>
-              <p class="sub">Clique sur <strong>Examiner</strong> pour voir les documents, <strong>Accepter</strong> pour débloquer le questionnaire, ou <strong>Fermer la demande</strong> pour la clore.</p>
+              <p class="sub">Clique sur <strong>Examiner</strong> pour voir les documents, <strong>Accepter</strong> pour débloquer le questionnaire, ou <strong>Archiver</strong> pour classer le dossier.</p>
             </div>
             <button type="button" class="btn" id="btnVerrouiller">Verrouiller</button>
           </div>
@@ -1111,6 +1114,52 @@
         </div>
       </div>
     </div>
+
+    <!-- VUE 4 : ARCHIVES (RÉSERVÉE RECRUTEURS) -->
+    <div id="vueArchives" class="hidden">
+      <div class="panel tint-indigo">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="chip indigo">Espace recruteur • Historique</span>
+            <h2 style="margin:6px 0 0;font-size:18px;">Archives — 1ères demandes &amp; questionnaires clos</h2>
+            <p class="sub">Retrouve ici les dossiers archivés ou fermés après 2/2 refus. Tu peux les consulter ou les supprimer définitivement.</p>
+          </div>
+          <button type="button" class="btn" id="btnRetourRecruteur">← Retour aux candidatures</button>
+        </div>
+
+        <h3 style="margin:18px 0 6px;font-size:15px;">1ères demandes archivées</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Réf / Date</th>
+                <th>Membre Discord</th>
+                <th>Statut / Refus</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyArchivesPre"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:22px 0 6px;font-size:15px;">Questionnaires archivés</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Salon / Date</th>
+                <th>Discord HRP</th>
+                <th>Candidat RP</th>
+                <th>Poste</th>
+                <th>Statut / Refus</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyArchivesApps"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- FENÊTRE MODALE D'UNE 1ÈRE DEMANDE -->
@@ -1127,7 +1176,7 @@
           <p id="preModalSousTitre" class="sub" style="margin-top:2px;"></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn danger" id="btnSupprimerPreModal">Fermer la demande</button>
+          <button type="button" class="btn danger" id="btnSupprimerPreModal">Supprimer définitivement</button>
           <button type="button" class="btn" id="btnFermerPreModal">✕ Fermer</button>
         </div>
       </div>
@@ -1179,7 +1228,7 @@
           <p id="modalSousTitre" class="sub" style="margin-top:2px;"></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn danger" id="btnFermerDossierModal">Fermer le dossier</button>
+          <button type="button" class="btn danger" id="btnFermerDossierModal">Supprimer définitivement</button>
           <button type="button" class="btn" id="btnFermerModal">✕ Fermer</button>
         </div>
       </div>
@@ -1316,6 +1365,15 @@
       img.classList.remove("hidden");
     });
 
+    function majArchivesVisibility() {
+      const tabArchives = document.getElementById("tabArchives");
+      tabArchives.classList.toggle("hidden", !estAuthentifieRecruteur);
+      const totalArchives =
+        listePreRecruteur.filter((p) => p.closed).length +
+        listeRecruteur.filter((c) => c.closed).length;
+      document.getElementById("badgeArchives").textContent = String(totalArchives);
+    }
+
     function majBadges() {
       const badgeCandidat = document.getElementById("badgeStatutCandidat");
       if (currentApplication) {
@@ -1339,6 +1397,7 @@
         const appEnAttente = listeRecruteur.filter((c) => !c.closed && (c.status || "En attente") === "En attente").length;
         badgeRecruteur.textContent = String(preEnAttente + appEnAttente);
       }
+      majArchivesVisibility();
     }
 
     function majProgression() {
@@ -1372,29 +1431,38 @@
     const tabForm = document.getElementById("tabForm");
     const tabDiscussion = document.getElementById("tabDiscussion");
     const tabRecruteur = document.getElementById("tabRecruteur");
+    const tabArchives = document.getElementById("tabArchives");
 
     const vueForm = document.getElementById("vueForm");
     const vueDiscussion = document.getElementById("vueDiscussion");
     const vueRecruteur = document.getElementById("vueRecruteur");
+    const vueArchives = document.getElementById("vueArchives");
 
     function activerOnglet(nom) {
+      if (nom === "archives" && !estAuthentifieRecruteur) nom = "recruteur";
+
       tabForm.classList.toggle("active", nom === "form");
       tabDiscussion.classList.toggle("active", nom === "discussion");
       tabRecruteur.classList.toggle("active", nom === "recruteur");
+      tabArchives.classList.toggle("active", nom === "archives");
 
       vueForm.classList.toggle("hidden", nom !== "form");
       vueDiscussion.classList.toggle("hidden", nom !== "discussion");
       vueRecruteur.classList.toggle("hidden", nom !== "recruteur");
+      vueArchives.classList.toggle("hidden", nom !== "archives");
 
       majBadges();
       if (nom === "discussion") renderDiscussion();
       if (nom === "recruteur") majVueRecruteur();
+      if (nom === "archives") renderArchives();
     }
 
     tabForm.addEventListener("click", () => activerOnglet("form"));
     tabDiscussion.addEventListener("click", () => activerOnglet("discussion"));
     tabRecruteur.addEventListener("click", () => activerOnglet("recruteur"));
+    tabArchives.addEventListener("click", () => activerOnglet("archives"));
     document.getElementById("btnAllerFormulaire").addEventListener("click", () => activerOnglet("form"));
+    document.getElementById("btnRetourRecruteur").addEventListener("click", () => activerOnglet("recruteur"));
 
     function renderBulles(messages) {
       if (!messages || !messages.length) {
@@ -1845,7 +1913,7 @@
       }
     });
 
-    // --- ESPACE RECRUTEUR ---
+    // --- ESPACE RECRUTEUR & ARCHIVES ---
     const loginPanel = document.getElementById("loginPanel");
     const listePanel = document.getElementById("listePanel");
     const mdpBanner = document.getElementById("mdpBanner");
@@ -1865,6 +1933,9 @@
       majBadges();
       renderTableauPre();
       renderTableau();
+      if (!vueArchives.classList.contains("hidden")) {
+        renderArchives();
+      }
     }
 
     async function majVueRecruteur() {
@@ -1913,28 +1984,114 @@
       listeRecruteur = [];
       fermerModal();
       fermerPreModal();
-      await majVueRecruteur();
+      majBadges();
+      if (!vueArchives.classList.contains("hidden")) {
+        activerOnglet("recruteur");
+      } else {
+        await majVueRecruteur();
+      }
     });
 
-    // POINT 1 : Verrouillage / masquage des actions une fois la 1ère demande acceptée
-    function renderTableauPre() {
-      const tbody = document.getElementById("tbodyPreCandidatures");
-      if (!listePreRecruteur.length) {
-        tbody.innerHTML = '<tr><td colspan="5">Aucune 1ère demande enregistrée pour le moment.</td></tr>';
+    window.archiverPreRecruteur = async function(discordId) {
+      const res = await fetch(`/api/recruiter/pre-applications/${encodeURIComponent(discordId)}/archive`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        showGlobalBanner("Impossible d'archiver cette 1ère demande.", "err");
         return;
       }
-      tbody.innerHTML = listePreRecruteur.map((p) => {
+      if (discordIdPreOuvert === discordId) fermerPreModal();
+      if (currentUser && currentUser.id === discordId && currentPreApplication) {
+        currentPreApplication.closed = true;
+        appliquerEtatPreCandidature(currentPreApplication);
+      }
+      await chargerCandidaturesRecruteur();
+    };
+
+    window.archiverDossierRecruteur = async function(discordId) {
+      const res = await fetch(`/api/recruiter/applications/${encodeURIComponent(discordId)}/archive`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        showGlobalBanner("Impossible d'archiver ce dossier.", "err");
+        return;
+      }
+      if (discordIdDossierOuvert === discordId) fermerModal();
+      if (currentApplication && currentApplication.discordId === discordId) {
+        currentApplication.closed = true;
+        appliquerDossierAuFormulaire(currentApplication);
+        renderDiscussion();
+      }
+      await chargerCandidaturesRecruteur();
+    };
+
+    function renderArchives() {
+      majArchivesVisibility();
+      const tbodyPre = document.getElementById("tbodyArchivesPre");
+      const tbodyApps = document.getElementById("tbodyArchivesApps");
+
+      const preArchives = listePreRecruteur.filter((p) => p.closed);
+      const appsArchives = listeRecruteur.filter((c) => c.closed);
+
+      tbodyPre.innerHTML = preArchives.length
+        ? preArchives.map((p) => `
+            <tr>
+              <td><strong>${esc(p.salon)}</strong><br><span class="meta-note">${esc(p.submittedAt)}</span></td>
+              <td><strong>${esc(p.discordUsername)}</strong><br><span class="sub" style="font-size:11px;">ID: ${esc(p.discordId)}</span></td>
+              <td><span class="status-badge refuse">${esc(p.status || "Archivé")}</span><br><span class="meta-note">${Number(p.refusalCount || 0)}/2 refus</span></td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
+                  <button type="button" class="btn danger" onclick="fermerPreDemandeRecruteur('${esc(p.discordId)}')">Supprimer définitivement</button>
+                </div>
+              </td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="4">Aucune 1ère demande archivée.</td></tr>';
+
+      tbodyApps.innerHTML = appsArchives.length
+        ? appsArchives.map((c) => {
+            const d = c.data || {};
+            return `
+              <tr>
+                <td><strong>${esc(c.salon || "—")}</strong><br><span class="meta-note">${esc(c.submittedAt || "—")}</span></td>
+                <td>${esc(d.discord || c.discordUsername || "—")}</td>
+                <td><strong>${esc(d.identite || "—")}</strong> (${esc(d.age || "?")} ans)</td>
+                <td><span class="chip blue">${esc(d.poste || "—")}</span></td>
+                <td><span class="status-badge refuse">${esc(c.status || "Archivé")}</span><br><span class="meta-note">${Number(c.refusalCount || 0)}/2 refus</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="btn primary" onclick="ouvrirModalDossier('${esc(c.discordId)}')">Ouvrir</button>
+                    <button type="button" class="btn danger" onclick="fermerDossierRecruteur('${esc(c.discordId)}')">Supprimer définitivement</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : '<tr><td colspan="6">Aucun questionnaire archivé.</td></tr>';
+    }
+
+    // POINT 1 : Verrouillage / masquage des actions une fois la 1ère demande acceptée + POINT 2 : filtrage actifs
+    function renderTableauPre() {
+      const tbody = document.getElementById("tbodyPreCandidatures");
+      const actifs = listePreRecruteur.filter((p) => !p.closed);
+      if (!actifs.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Aucune 1ère demande active pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = actifs.map((p) => {
         const st = p.status || "En attente";
         const refus = Number(p.refusalCount || 0);
         const isAccepted = st === "Accepté" && !p.closed;
 
         const actionsHtml = isAccepted
           ? `<span class="chip green">Acceptée • Verrouillée</span>
-             <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>`
+             <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
+             <button type="button" class="btn" onclick="archiverPreRecruteur('${esc(p.discordId)}')">Archiver</button>`
           : `<button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
              <button type="button" class="btn success" onclick="changerStatutPre('${esc(p.discordId)}', 'Accepté')">Accepter</button>
              <button type="button" class="btn danger" onclick="changerStatutPre('${esc(p.discordId)}', 'Refusé')">Refuser</button>
-             <button type="button" class="btn danger" onclick="fermerPreDemandeRecruteur('${esc(p.discordId)}')">Fermer la demande</button>`;
+             <button type="button" class="btn" onclick="archiverPreRecruteur('${esc(p.discordId)}')">Archiver</button>`;
 
         return `
           <tr>
@@ -1978,10 +2135,10 @@
       document.getElementById("preModalLettre").textContent = p.coverLetter || "—";
       document.getElementById("preModalNoteInput").value = p.reviewNote || "";
 
-      document.getElementById("preModalNoteInput").disabled = isAccepted;
-      document.getElementById("btnAccepterPreModal").classList.toggle("hidden", isAccepted);
-      document.getElementById("btnRefuserPreModal").classList.toggle("hidden", isAccepted);
-      document.getElementById("btnSupprimerPreModal").classList.toggle("hidden", isAccepted);
+      document.getElementById("preModalNoteInput").disabled = isAccepted || Boolean(p.closed);
+      document.getElementById("btnAccepterPreModal").classList.toggle("hidden", isAccepted || Boolean(p.closed));
+      document.getElementById("btnRefuserPreModal").classList.toggle("hidden", isAccepted || Boolean(p.closed));
+      document.getElementById("btnSupprimerPreModal").classList.toggle("hidden", isAccepted && !p.closed);
 
       const ts = Date.now();
       document.getElementById("preModalCniImg").src =
@@ -2034,7 +2191,7 @@
     window.fermerPreDemandeRecruteur = async function(discordId) {
       const p = listePreRecruteur.find((item) => item.discordId === discordId);
       if (!p) return;
-      if (!confirm("Fermer et supprimer définitivement la 1ère demande (CV, lettre, CNI et permis) de " + (p.discordUsername || p.salon) + " ?")) {
+      if (!confirm("Supprimer définitivement la 1ère demande (CV, lettre, CNI et permis) de " + (p.discordUsername || p.salon) + " ?")) {
         return;
       }
 
@@ -2042,7 +2199,7 @@
         method: "DELETE",
       });
       if (!res.ok) {
-        showGlobalBanner("Impossible de fermer cette 1ère demande.", "err");
+        showGlobalBanner("Impossible de supprimer cette 1ère demande.", "err");
         return;
       }
 
@@ -2110,7 +2267,7 @@
       const c = listeRecruteur.find((item) => item.discordId === discordId);
       if (!c) return;
       const nom = c.data?.identite || c.salon || "ce dossier";
-      if (!confirm("Voulez-vous vraiment fermer et retirer définitivement le dossier de " + nom + " ?")) {
+      if (!confirm("Voulez-vous vraiment supprimer définitivement le dossier de " + nom + " ?")) {
         return;
       }
 
@@ -2118,7 +2275,7 @@
         method: "DELETE",
       });
       if (!res.ok) {
-        showGlobalBanner("Impossible de fermer ce dossier.", "err");
+        showGlobalBanner("Impossible de supprimer ce dossier.", "err");
         return;
       }
 
@@ -2231,11 +2388,12 @@
 
     function renderTableau() {
       const tbody = document.getElementById("tbodyCandidatures");
-      if (!listeRecruteur.length) {
-        tbody.innerHTML = '<tr><td colspan="6">Aucun questionnaire complet enregistré pour le moment.</td></tr>';
+      const actifs = listeRecruteur.filter((c) => !c.closed);
+      if (!actifs.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Aucun questionnaire actif pour le moment.</td></tr>';
         return;
       }
-      tbody.innerHTML = listeRecruteur.map((c) => {
+      tbody.innerHTML = actifs.map((c) => {
         const d = c.data || {};
         const currentStatut = c.status || "En attente";
         const refus = Number(c.refusalCount || 0);
@@ -2254,7 +2412,7 @@
             <td>
               <div class="row-actions">
                 <button type="button" class="btn primary" onclick="ouvrirModalDossier('${esc(c.discordId)}')">Ouvrir le dossier</button>
-                <button type="button" class="btn danger" onclick="fermerDossierRecruteur('${esc(c.discordId)}')">Fermer le dossier</button>
+                <button type="button" class="btn" onclick="archiverDossierRecruteur('${esc(c.discordId)}')">Archiver</button>
               </div>
             </td>
           </tr>

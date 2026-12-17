@@ -820,6 +820,53 @@ app.delete("/api/recruiter/applications/:discordId", requireRecruiterAuth, (req,
   res.json({ ok: true });
 });
 
+// Archiver une 1ère demande (recruteur)
+app.post("/api/recruiter/pre-applications/:discordId/archive", requireRecruiterAuth, (req, res) => {
+  const { discordId } = req.params;
+  const row = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
+  if (!row) {
+    return res.status(404).json({ error: "Pré-candidature introuvable." });
+  }
+
+  const nextStatus = String(row.status || "").startsWith("Fermé")
+    ? row.status
+    : "Archivé";
+
+  db.prepare("UPDATE pre_applications SET closed = 1, status = ? WHERE discord_id = ?").run(nextStatus, discordId);
+  const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
+
+  sendDiscordLog(
+    "📦 1ère demande archivée",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Dossier :** \`${row.salon}\``,
+    0x64748b
+  );
+
+  res.json({ ok: true, preApplication: formatPreRow(updated) });
+});
+
+// Archiver un dossier questionnaire (recruteur)
+app.post("/api/recruiter/applications/:discordId/archive", requireRecruiterAuth, (req, res) => {
+  const { discordId } = req.params;
+  const row = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
+  if (!row) {
+    return res.status(404).json({ error: "Dossier introuvable." });
+  }
+
+  const nextStatus = String(row.status || "").startsWith("Fermé")
+    ? row.status
+    : "Archivé";
+
+  db.prepare("UPDATE applications SET closed = 1, status = ? WHERE discord_id = ?").run(nextStatus, discordId);
+  const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
+
+sendDiscordLog(
+    "📦 Dossier archivé",
+    `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Salon :** \`${row.salon}\``,
+    0x64748b
+  );
+
+  res.json({ ok: true, application: formatAppRow(updated) });
+});
 app.listen(PORT, () => {
   console.log(`Serveur SAMU 93 démarré sur http://localhost:${PORT}`);
 });
