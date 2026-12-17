@@ -51,12 +51,14 @@ if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET || !DISCORD_BOT_TOKEN || !DISCO
   process.exit(1);
 }
 
-const uploadsDir = path.join(__dirname, "uploads");
+const persistentRoot = process.env.DATA_DIR || (fs.existsSync("/var/data") ? "/var/data" : __dirname);
+
+const uploadsDir = path.join(persistentRoot, "uploads");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const db = new Database(path.join(__dirname, "samu93.db"));
+const db = new Database(path.join(persistentRoot, "samu93.db"));
 db.exec(`
   CREATE TABLE IF NOT EXISTS pre_applications (
     discord_id TEXT PRIMARY KEY,
