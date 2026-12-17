@@ -15,7 +15,7 @@
       --blue-2: #2563eb;
       --blue-soft: #dbeafe;
       --red: #dc2626;
-      --red-soft: #fee2e2; 
+      --red-soft: #fee2e2;
       --teal: #0d9488;
       --teal-soft: #ccfbf1;
       --indigo: #4f46e5;
@@ -413,7 +413,7 @@
     .status-select.valide { background: var(--green-soft); color: var(--green-ink); border-color: #22c55e; }
     .status-select.refuse { background: var(--red-soft); color: var(--red); border-color: #ef4444; }
 
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .chat-box {
       border: 1px solid #93c5fd;
@@ -566,6 +566,7 @@
       display: block;
       margin-top: 8px;
     }
+
     /* --- MODE SOMBRE --- */
     body.dark-mode {
       --bg-grad: linear-gradient(135deg, #0b1120 0%, #0f172a 45%, #111827 100%);
@@ -763,10 +764,10 @@
           Candidatures reçues (Recruteur) <span id="badgeEnAttente" class="chip blue">🔒</span>
         </button>
       </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-  <button type="button" class="btn" id="btnToggleTheme" aria-label="Changer le thème">🌙 Mode sombre</button>
-  <div class="meta-note">CHU Avicenne • 125 Route de Stalingrad, 93000 Bobigny</div>
-</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btnToggleTheme" aria-label="Changer le thème">🌙 Mode sombre</button>
+        <div class="meta-note">CHU Avicenne • 125 Route de Stalingrad, 93000 Bobigny</div>
+      </div>
     </div>
 
     <!-- VUE 1 : ÉTAPE 1 (PRÉ-DEMANDE) + ÉTAPE 2 (QUESTIONNAIRE) -->
@@ -781,7 +782,7 @@
       </div>
 
       <div id="memberFormWrap" class="hidden">
-        <!-- ÉTAPE 1 : 1ÈRE DEMANDE (disparaît côté candidat dès qu'elle est acceptée) -->
+        <!-- ÉTAPE 1 : 1ÈRE DEMANDE -->
         <form id="formPreCandidature" class="panel tint-blue">
           <div class="part-head" style="margin-bottom:10px;">
             <div>
@@ -837,7 +838,7 @@
           <div id="preBanner" class="hidden banner"></div>
         </form>
 
-        <!-- ÉTAPE 2 : QUESTIONNAIRE VERROUILLÉ TANT QUE LA 1ÈRE DEMANDE N'EST PAS ACCEPTÉE -->
+        <!-- ÉTAPE 2 : QUESTIONNAIRE VERROUILLÉ -->
         <div id="questionnaireLockedCard" class="panel locked-box">
           <div class="chips" style="margin-bottom:6px;">
             <span class="chip amber">🔒 Questionnaire verrouillé</span>
@@ -1060,7 +1061,7 @@
       </div>
 
       <div id="listePanel" class="hidden">
-        <!-- TABLEAU 1 : 1ÈRES DEMANDES (CV, LETTRE, CNI, PERMIS) -->
+        <!-- TABLEAU 1 : 1ÈRES DEMANDES -->
         <div class="panel tint-teal">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
@@ -1112,7 +1113,7 @@
     </div>
   </div>
 
-  <!-- FENÊTRE MODALE D'UNE 1ÈRE DEMANDE (CV + LETTRE + PHOTOS CNI & PERMIS) -->
+  <!-- FENÊTRE MODALE D'UNE 1ÈRE DEMANDE -->
   <div id="preDossierModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-top">
@@ -1201,23 +1202,23 @@
     </div>
   </div>
 
-  
   <script>
     // --- MODE SOMBRE ---
-const btnToggleTheme = document.getElementById("btnToggleTheme");
-function appliquerTheme(theme) {
-  const isDark = theme === "dark";
-  document.body.classList.toggle("dark-mode", isDark);
-  btnToggleTheme.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
-}
-const themeSauvegarde = localStorage.getItem("samu93_theme") || "light";
-appliquerTheme(themeSauvegarde);
+    const btnToggleTheme = document.getElementById("btnToggleTheme");
+    function appliquerTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark-mode", isDark);
+      btnToggleTheme.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+    }
+    const themeSauvegarde = localStorage.getItem("samu93_theme") || "light";
+    appliquerTheme(themeSauvegarde);
 
-btnToggleTheme.addEventListener("click", () => {
-  const nouveauTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
-  localStorage.setItem("samu93_theme", nouveauTheme);
-  appliquerTheme(nouveauTheme);
-});
+    btnToggleTheme.addEventListener("click", () => {
+      const nouveauTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+      localStorage.setItem("samu93_theme", nouveauTheme);
+      appliquerTheme(nouveauTheme);
+    });
+
     const STATUTS_DISPONIBLES = ["En attente", "Entretien", "Validé", "Refusé"];
     const trackedIds = ["discord", "identite", "age", "dispos", "poste", "q1", "q2", "q3", "q4", "q5", "s1", "s2", "s3", "motiv"];
 
@@ -1486,7 +1487,6 @@ btnToggleTheme.addEventListener("click", () => {
       statutBadge.textContent = st;
       statutBadge.className = "status-badge " + getStatutClass(st, pre.closed);
 
-      // Dès que la 1ère demande est acceptée, on masque la 1ère partie côté candidat pour laisser uniquement la 2e partie (questionnaire)
       if (st === "Accepté" && !pre.closed) {
         formPre.classList.add("hidden");
         lockedCard.classList.add("hidden");
@@ -1682,7 +1682,6 @@ btnToggleTheme.addEventListener("click", () => {
       await chargerSession();
     });
 
-    // Envoi de la 1ère demande (CV, lettre, photo CNI, photo permis)
     document.getElementById("formPreCandidature").addEventListener("submit", async (e) => {
       e.preventDefault();
       const banner = document.getElementById("preBanner");
@@ -1751,7 +1750,6 @@ btnToggleTheme.addEventListener("click", () => {
       }
     });
 
-    // Envoi du questionnaire complet (étape 2)
     document.getElementById("formSamu").addEventListener("submit", async (e) => {
       e.preventDefault();
       const banner = document.getElementById("formBanner");
@@ -1918,6 +1916,7 @@ btnToggleTheme.addEventListener("click", () => {
       await majVueRecruteur();
     });
 
+    // POINT 1 : Verrouillage / masquage des actions une fois la 1ère demande acceptée
     function renderTableauPre() {
       const tbody = document.getElementById("tbodyPreCandidatures");
       if (!listePreRecruteur.length) {
@@ -1927,6 +1926,16 @@ btnToggleTheme.addEventListener("click", () => {
       tbody.innerHTML = listePreRecruteur.map((p) => {
         const st = p.status || "En attente";
         const refus = Number(p.refusalCount || 0);
+        const isAccepted = st === "Accepté" && !p.closed;
+
+        const actionsHtml = isAccepted
+          ? `<span class="chip green">Acceptée • Verrouillée</span>
+             <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>`
+          : `<button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
+             <button type="button" class="btn success" onclick="changerStatutPre('${esc(p.discordId)}', 'Accepté')">Accepter</button>
+             <button type="button" class="btn danger" onclick="changerStatutPre('${esc(p.discordId)}', 'Refusé')">Refuser</button>
+             <button type="button" class="btn danger" onclick="fermerPreDemandeRecruteur('${esc(p.discordId)}')">Fermer la demande</button>`;
+
         return `
           <tr>
             <td><strong>${esc(p.salon)}</strong><br><span class="meta-note">${esc(p.submittedAt)}</span></td>
@@ -1941,12 +1950,7 @@ btnToggleTheme.addEventListener("click", () => {
               <span class="meta-note">${refus}/2 refus</span>
             </td>
             <td>
-              <div class="row-actions">
-                <button type="button" class="btn primary" onclick="ouvrirPreModal('${esc(p.discordId)}')">Examiner</button>
-                <button type="button" class="btn success" onclick="changerStatutPre('${esc(p.discordId)}', 'Accepté')">Accepter</button>
-                <button type="button" class="btn danger" onclick="changerStatutPre('${esc(p.discordId)}', 'Refusé')">Refuser</button>
-                <button type="button" class="btn danger" onclick="fermerPreDemandeRecruteur('${esc(p.discordId)}')">Fermer la demande</button>
-              </div>
+              <div class="row-actions">${actionsHtml}</div>
             </td>
           </tr>
         `;
@@ -1960,6 +1964,8 @@ btnToggleTheme.addEventListener("click", () => {
 
       const st = p.status || "En attente";
       const refus = Number(p.refusalCount || 0);
+      const isAccepted = st === "Accepté" && !p.closed;
+
       document.getElementById("preModalSalon").textContent = p.salon;
       const stChip = document.getElementById("preModalStatutChip");
       stChip.textContent = st;
@@ -1971,6 +1977,11 @@ btnToggleTheme.addEventListener("click", () => {
       document.getElementById("preModalCv").textContent = p.cvText || "—";
       document.getElementById("preModalLettre").textContent = p.coverLetter || "—";
       document.getElementById("preModalNoteInput").value = p.reviewNote || "";
+
+      document.getElementById("preModalNoteInput").disabled = isAccepted;
+      document.getElementById("btnAccepterPreModal").classList.toggle("hidden", isAccepted);
+      document.getElementById("btnRefuserPreModal").classList.toggle("hidden", isAccepted);
+      document.getElementById("btnSupprimerPreModal").classList.toggle("hidden", isAccepted);
 
       const ts = Date.now();
       document.getElementById("preModalCniImg").src =

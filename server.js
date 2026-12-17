@@ -653,6 +653,12 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
     return res.status(404).json({ error: "Pré-candidature introuvable." });
   }
 
+  if (row.status === "Accepté" && nouveauStatut !== "Accepté") {
+    return res.status(409).json({
+      error: "Cette 1ère demande est déjà acceptée et verrouillée.",
+    });
+  }
+
   let refusalCount = Number(row.refusal_count || 0);
   let closed = Boolean(row.closed);
   let finalStatus = nouveauStatut;
