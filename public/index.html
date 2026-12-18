@@ -410,11 +410,24 @@
     .status-badge.valide { background: var(--green-soft); color: var(--green-ink); }
     .status-badge.refuse { background: var(--red-soft); color: var(--red); }
 
-    .status-select { padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 800; min-width: 136px; }
-    .status-select.attente { background: var(--amber-soft); color: var(--amber-ink); border-color: #f59e0b; }
-    .status-select.entretien { background: var(--blue-soft); color: var(--blue); border-color: #3b82f6; }
-    .status-select.valide { background: var(--green-soft); color: var(--green-ink); border-color: #22c55e; }
-    .status-select.refuse { background: var(--red-soft); color: var(--red); border-color: #ef4444; }
+    .status-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 136px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .status-select.attente { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .status-select.entretien { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
+    .status-select.valide { background: #dcfce7; color: #166534; border-color: #22c55e; }
+    .status-select.refuse { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
+
+    .status-select option[value="En attente"] { background: #fef3c7; color: #92400e; }
+    .status-select option[value="Entretien"] { background: #dbeafe; color: #1d4ed8; }
+    .status-select option[value="Validé"] { background: #dcfce7; color: #166534; }
+    .status-select option[value="Refusé"] { background: #fee2e2; color: #b91c1c; }
 
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
@@ -495,6 +508,14 @@
     body.dark-mode .role-icon { background: #1e293b; border-color: #475569; }
     body.dark-mode input, body.dark-mode textarea, body.dark-mode select { background: #1e293b; color: #f1f5f9; border-color: #475569; }
     body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #64748b; }
+    body.dark-mode .status-select.attente { background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: #f59e0b; }
+    body.dark-mode .status-select.entretien { background: rgba(59, 130, 246, 0.26); color: #93c5fd; border-color: #3b82f6; }
+    body.dark-mode .status-select.valide { background: rgba(34, 197, 94, 0.24); color: #86efac; border-color: #22c55e; }
+    body.dark-mode .status-select.refuse { background: rgba(239, 68, 68, 0.26); color: #fca5a5; border-color: #ef4444; }
+    body.dark-mode .status-select option[value="En attente"] { background: #451a03; color: #fde68a; }
+    body.dark-mode .status-select option[value="Entretien"] { background: #172554; color: #93c5fd; }
+    body.dark-mode .status-select option[value="Validé"] { background: #052e16; color: #86efac; }
+    body.dark-mode .status-select option[value="Refusé"] { background: #450a0a; color: #fca5a5; }
     body.dark-mode .btn, body.dark-mode .tab, body.dark-mode .user-pill, body.dark-mode .meta-note, body.dark-mode .date-pill { background: #1e293b; color: #f1f5f9; border-color: #475569; }
     body.dark-mode .btn:hover, body.dark-mode .tab:hover { background: #334155; }
     body.dark-mode .tab.active { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #ffffff; border-color: transparent; }
@@ -1273,6 +1294,12 @@
       if (statut === "Accepté" || statut === "Validé") return "valide";
       if (statut === "Entretien") return "entretien";
       return "attente";
+    }
+
+    function appliquerClasseSelectStatut(selectEl, statut, closed = false) {
+      if (!selectEl) return;
+      selectEl.classList.remove("attente", "entretien", "valide", "refuse");
+      selectEl.classList.add(getStatutClass(statut, closed));
     }
 
     function buildStatutOptionsHtml(currentStatut) {
@@ -2403,8 +2430,11 @@
 
       const sel = document.getElementById("modalStatutSelect");
       sel.innerHTML = buildStatutOptionsHtml(currentStatut);
-      sel.className = "status-select " + getStatutClass(currentStatut, c.closed);
-      sel.onchange = () => window.changerStatutDossier(c.discordId, sel.value);
+      appliquerClasseSelectStatut(sel, currentStatut, c.closed);
+      sel.onchange = () => {
+        appliquerClasseSelectStatut(sel, sel.value, false);
+        window.changerStatutDossier(c.discordId, sel.value);
+      };
 
       const items = [
         ["cat-info", "Expérience RP antérieure", d.experience || "—"],
@@ -2480,7 +2510,7 @@
             <td><strong>${esc(d.identite || "—")}</strong> (${esc(d.age || "?")} ans)<br><span class="meta-note" style="margin-top:4px;">${esc(d.dispos || "—")}</span></td>
             <td><span class="chip blue">${esc(d.poste || "—")}</span></td>
             <td>
-              <select class="status-select ${getStatutClass(currentStatut, c.closed)}" onchange="changerStatutDossier('${esc(c.discordId)}', this.value)">
+              <select class="status-select ${getStatutClass(currentStatut, c.closed)}" onchange="appliquerClasseSelectStatut(this, this.value, false); changerStatutDossier('${esc(c.discordId)}', this.value)">
                 ${buildStatutOptionsHtml(currentStatut)}
               </select><br>
               <span class="meta-note" style="margin-top:4px;">${refus}/2 refus</span>
