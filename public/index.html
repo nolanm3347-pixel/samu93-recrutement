@@ -2566,6 +2566,67 @@
 
     verifierErreurQuery();
     chargerSession();
+    let candidatePollTimer = null;
+
+function getThreadSignature(pre, app) {
+  const preSig = pre
+    ? `${pre.status}|${pre.closed}|${pre.refusalCount}|${(pre.messages || []).length}`
+    : "none";
+  const appSig = app
+    ? `${app.status}|${app.closed}|${app.refusalCount}|${(app.messages || []).length}`
+    : "none";
+  return `${preSig}__${appSig}`;
+}
+
+async function rafraichirEtatCandidat() {
+  if (document.hidden || !currentUser) return;
+  try {
+    const res = await fetch("/api/me", { cache: "no-store" });
+    if (res.status === 401) {
+      await handleSessionExpired(null, "Ta session Discord a expiré. Reconnecte-toi pour continuer.");
+      return;
+    }
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.authenticated || !data.user) return;
+
+    const prevSig = getThreadSignature(currentPreApplication, currentApplication);
+    const nextPre = data.preApplication || null;
+    const nextApp = data.application || null;
+    const nextSig = getThreadSignature(nextPre, nextApp);
+
+    currentUser = data.user;
+    questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
+
+    if (prevSig !== nextSig) {
+      const chatInput = document.getElementById("candidatMsgInput");
+      const draft = chatInput ? chatInput.value : "";
+
+      currentPreApplication = nextPre;
+      currentApplication = nextApp;
+
+      appliquerEtatPreCandidature(currentPreApplication);
+      appliquerEtatPreCandidature(currentPreApplication);
+      const isEditingSamu = Boolean(document.activeElement && document.activeElement.closest("#formSamu"));
+      if (!isEditingSamu) {
+        appliquerDossierAuFormulaire(currentApplication);
+      }
+      majBadges();
+      renderDiscussion();;
+      majBadges();
+      renderDiscussion();
+
+      if (chatInput && draft) chatInput.value = draft;
+    }
+  } catch {
+    // Ignore les micro-coupures réseau temporaires pendant le polling
+  }
+}
+
+candidatePollTimer = setInterval(rafraichirEtatCandidat, 6000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) rafraichirEtatCandidat();
+});
   </script>
 </body>
 </html>
