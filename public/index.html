@@ -1020,9 +1020,9 @@
     <div id="vueDiscussion" class="hidden">
       <div class="panel tint-blue" id="discussionEmptyPanel">
         <span class="chip blue">Discussion privée</span>
-        <h2 style="margin:8px 0 6px;font-size:18px;">Aucune candidature enregistrée sur ce compte</h2>
+        <h2 style="margin:8px 0 6px;font-size:18px;">Aucune demande enregistrée sur ce compte</h2>
         <p class="sub" style="margin-bottom:14px;">
-          Une fois ta 1ère demande acceptée et ton questionnaire envoyé, tu pourras échanger ici avec l'équipe de recrutement.
+          Envoie ta 1ère demande (CV, lettre, CNI et permis) pour ouvrir immédiatement ta discussion privée avec l'équipe de recrutement.
         </p>
         <button type="button" class="btn primary" id="btnAllerFormulaire">Aller au formulaire</button>
       </div>
@@ -1032,6 +1032,7 @@
           <div>
             <div class="chips" style="margin-bottom:6px;">
               <span class="chip blue">Salon <span id="activeSalonLabel"></span></span>
+              <span id="discussionStageChip" class="chip teal">1ère demande</span>
               <span id="candidatStatutChip" class="status-badge attente">En attente</span>
             </div>
             <h2 style="margin:0 0 4px;font-size:19px;">Échange avec l'équipe de recrutement SAMU 93</h2>
@@ -1070,7 +1071,7 @@
             <div>
               <span class="chip teal">Étape 1 • Pré-sélection</span>
               <h2 style="margin:6px 0 0;font-size:18px;">1ères demandes reçues (CV, lettre, carte d'identité &amp; permis)</h2>
-              <p class="sub">Clique sur <strong>Examiner</strong> pour voir les documents, <strong>Accepter</strong> pour débloquer le questionnaire, ou <strong>Archiver</strong> pour classer le dossier.</p>
+              <p class="sub">Clique sur <strong>Examiner</strong> pour voir les documents et discuter en privé, <strong>Accepter</strong> pour débloquer le questionnaire, ou <strong>Archiver</strong>.</p>
             </div>
             <button type="button" class="btn" id="btnVerrouiller">Verrouiller</button>
           </div>
@@ -1207,9 +1208,18 @@
         <input type="text" id="preModalNoteInput" placeholder="Ex : Bienvenue, tu peux passer au questionnaire / Photo permis illisible..." />
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
         <button type="button" class="btn success" id="btnAccepterPreModal">✓ Accepter (débloquer le questionnaire)</button>
         <button type="button" class="btn danger" id="btnRefuserPreModal">✕ Refuser (2 essais max)</button>
+      </div>
+
+      <div class="chat-box">
+        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée dès la 1ère demande</div>
+        <div id="preModalMessages" class="chat-messages"></div>
+        <form id="preModalChatForm" class="chat-form">
+          <input type="text" id="preModalMsgInput" placeholder="Écrire un message au candidat (envoie aussi un MP Discord)..." autocomplete="off" />
+          <button type="submit" class="btn teal" id="btnSendPreModalMsg">Envoyer</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1382,14 +1392,25 @@
       document.getElementById("badgeArchives").textContent = String(totalArchives);
     }
 
+    function getActiveDiscussionThread() {
+      if (currentApplication) {
+        return { kind: "application", item: currentApplication, label: "Questionnaire" };
+      }
+      if (currentPreApplication) {
+        return { kind: "pre", item: currentPreApplication, label: "1ère demande" };
+      }
+      return null;
+    }
+
     function majBadges() {
       const badgeCandidat = document.getElementById("badgeStatutCandidat");
-      if (currentApplication) {
-        const st = currentApplication.status || "En attente";
+      const thread = getActiveDiscussionThread();
+      if (thread) {
+        const st = thread.item.status || "En attente";
         badgeCandidat.textContent = st;
         badgeCandidat.className = "chip " + (
-          st === "Validé" ? "green" :
-          getStatutClass(st, currentApplication.closed) === "refuse" ? "red" :
+          st === "Validé" || st === "Accepté" ? "green" :
+          getStatutClass(st, thread.item.closed) === "refuse" ? "red" :
           st === "Entretien" ? "blue" : "amber"
         );
         badgeCandidat.classList.remove("hidden");
@@ -1492,7 +1513,8 @@
       const activePanel = document.getElementById("discussionActivePanel");
       const container = document.getElementById("candidatMessages");
 
-      if (!currentApplication) {
+      const thread = getActiveDiscussionThread();
+      if (!thread) {
         emptyPanel.classList.remove("hidden");
         activePanel.classList.add("hidden");
         return;
@@ -1501,24 +1523,26 @@
       emptyPanel.classList.add("hidden");
       activePanel.classList.remove("hidden");
 
-      const st = currentApplication.status || "En attente";
-      document.getElementById("activeSalonLabel").textContent = currentApplication.salon;
+      const item = thread.item;
+      const st = item.status || "En attente";
+      document.getElementById("activeSalonLabel").textContent = item.salon;
+      document.getElementById("discussionStageChip").textContent = thread.label;
       document.getElementById("discussionMeta").textContent =
-        "Dernière mise à jour : " + (currentApplication.submittedAt || "—");
+        "Dernière mise à jour : " + (item.submittedAt || "—");
 
       const chip = document.getElementById("candidatStatutChip");
       chip.textContent = "Statut : " + st;
-      chip.className = "status-badge " + getStatutClass(st, currentApplication.closed);
+      chip.className = "status-badge " + getStatutClass(st, item.closed);
 
-      container.innerHTML = renderBulles(currentApplication.messages);
+      container.innerHTML = renderBulles(item.messages);
       container.scrollTop = container.scrollHeight;
 
       const msgInput = document.getElementById("candidatMsgInput");
       const msgBtn = document.getElementById("btnSendCandidatMsg");
-      msgInput.disabled = Boolean(currentApplication.closed);
-      msgBtn.disabled = Boolean(currentApplication.closed);
-      msgInput.placeholder = currentApplication.closed
-        ? "Dossier fermé (2/2 refus)."
+      msgInput.disabled = Boolean(item.closed);
+      msgBtn.disabled = Boolean(item.closed);
+      msgInput.placeholder = item.closed
+        ? "Dossier fermé."
         : "Écrire un message à un recruteur...";
     }
 
@@ -1809,12 +1833,14 @@
         currentPreApplication = out.preApplication;
         questionnaireUnlocked = Boolean(out.questionnaireUnlocked);
         appliquerEtatPreCandidature(currentPreApplication);
+        majBadges();
+        renderDiscussion();
 
         if (estAuthentifieRecruteur) {
           await chargerCandidaturesRecruteur();
         }
 
-        banner.textContent = "1ère demande enregistrée (" + currentPreApplication.salon + ") ! Un recruteur va l'examiner pour débloquer ton questionnaire.";
+        banner.textContent = "1ère demande enregistrée (" + currentPreApplication.salon + ") ! Ta discussion privée est déjà ouverte.";
         banner.className = "banner ok";
         banner.classList.remove("hidden");
       } catch {
@@ -1898,22 +1924,30 @@
       e.preventDefault();
       const input = document.getElementById("candidatMsgInput");
       const texte = input.value.trim();
-      if (!texte || !currentApplication || currentApplication.closed) return;
+      const thread = getActiveDiscussionThread();
+      if (!texte || !thread || thread.item.closed) return;
 
       input.value = "";
-      const res = await fetch("/api/application/message", {
+      const endpoint = thread.kind === "application"
+        ? "/api/application/message"
+        : "/api/pre-application/message";
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ texte }),
       });
       const out = await res.json();
       if (res.ok && out.messages) {
-        currentApplication.messages = out.messages;
+        thread.item.messages = out.messages;
         renderDiscussion();
         if (estAuthentifieRecruteur) {
           await chargerCandidaturesRecruteur();
-          if (discordIdDossierOuvert === currentApplication.discordId) {
+          if (thread.kind === "application" && discordIdDossierOuvert === thread.item.discordId) {
             renderModalContenu();
+          }
+          if (thread.kind === "pre" && discordIdPreOuvert === thread.item.discordId) {
+            renderPreModalMessages();
           }
         }
       } else {
@@ -2013,6 +2047,7 @@
       if (currentUser && currentUser.id === discordId && currentPreApplication) {
         currentPreApplication.closed = true;
         appliquerEtatPreCandidature(currentPreApplication);
+        renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
       notifyDmStatus(out);
@@ -2125,6 +2160,15 @@
       }).join("");
     }
 
+    function renderPreModalMessages() {
+      if (!discordIdPreOuvert) return;
+      const p = listePreRecruteur.find((item) => item.discordId === discordIdPreOuvert);
+      if (!p) return;
+      const msgsBox = document.getElementById("preModalMessages");
+      msgsBox.innerHTML = renderBulles(p.messages);
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
     window.ouvrirPreModal = function(discordId) {
       discordIdPreOuvert = discordId;
       const p = listePreRecruteur.find((item) => item.discordId === discordId);
@@ -2157,6 +2201,7 @@
       document.getElementById("preModalPermisImg").src =
         `/api/recruiter/pre-applications/${encodeURIComponent(p.discordId)}/doc/driver-license?t=${ts}`;
 
+      renderPreModalMessages();
       document.getElementById("preDossierModal").classList.remove("hidden");
     };
 
@@ -2168,6 +2213,34 @@
     document.getElementById("btnFermerPreModal").addEventListener("click", fermerPreModal);
     document.getElementById("preDossierModal").addEventListener("click", (e) => {
       if (e.target.id === "preDossierModal") fermerPreModal();
+    });
+
+    document.getElementById("preModalChatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!discordIdPreOuvert) return;
+      const input = document.getElementById("preModalMsgInput");
+      const texte = input.value.trim();
+      if (!texte) return;
+
+      input.value = "";
+      const res = await fetch(`/api/recruiter/pre-applications/${encodeURIComponent(discordIdPreOuvert)}/message`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texte }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        showGlobalBanner(out.error || "Impossible d'envoyer le message.", "err");
+        return;
+      }
+
+      if (currentUser && currentUser.id === discordIdPreOuvert && currentPreApplication) {
+        currentPreApplication = out.preApplication;
+        renderDiscussion();
+      }
+      await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
+      renderPreModalMessages();
     });
 
     window.changerStatutPre = async function(discordId, nouveauStatut, noteOverride = null) {
@@ -2191,6 +2264,7 @@
         currentPreApplication = out.preApplication;
         questionnaireUnlocked = currentPreApplication.status === "Accepté" && !currentPreApplication.closed;
         appliquerEtatPreCandidature(currentPreApplication);
+        renderDiscussion();
       }
 
       await chargerCandidaturesRecruteur();
@@ -2222,6 +2296,7 @@
         currentPreApplication = null;
         questionnaireUnlocked = false;
         appliquerEtatPreCandidature(null);
+        renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
     };

@@ -115,7 +115,8 @@ db.exec(`
     id_card_mime TEXT NOT NULL,
     driver_license_file TEXT NOT NULL,
     driver_license_mime TEXT NOT NULL,
-    review_note TEXT DEFAULT ''
+    review_note TEXT DEFAULT '',
+    messages_json TEXT NOT NULL DEFAULT '[]'
   )
 `);
 
@@ -141,6 +142,9 @@ function ensureColumns() {
   }
   if (!preCols.includes("closed")) {
     db.exec("ALTER TABLE pre_applications ADD COLUMN closed INTEGER NOT NULL DEFAULT 0");
+  }
+  if (!preCols.includes("messages_json")) {
+    db.exec("ALTER TABLE pre_applications ADD COLUMN messages_json TEXT NOT NULL DEFAULT '[]'");
   }
 
   const appCols = db.prepare("PRAGMA table_info(applications)").all().map((c) => c.name);
@@ -212,6 +216,16 @@ function deleteFileIfExists(filename) {
   }
 }
 
+function safeParseMessages(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function formatPreRow(row) {
   if (!row) return null;
   return {
@@ -227,6 +241,7 @@ function formatPreRow(row) {
     hasIdCard: Boolean(row.id_card_file),
     hasDriverLicense: Boolean(row.driver_license_file),
     reviewNote: row.review_note || "",
+    messages: safeParseMessages(row.messages_json),
   };
 }
 
@@ -241,7 +256,7 @@ function formatAppRow(row) {
     refusalCount: Number(row.refusal_count || 0),
     closed: Boolean(row.closed),
     data: JSON.parse(row.payload_json),
-    messages: JSON.parse(row.messages_json),
+    messages: safeParseMessages(row.messages_json),
   };
 }
 
@@ -454,14 +469,23 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   }
 
   const nowStr = new Date().toLocaleString("fr-FR");
+  const heureStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const isUpdate = Boolean(existing);
 
   if (existing) {
+    const messages = safeParseMessages(existing.messages_json);
+    messages.push({
+      type: "systeme",
+      auteur: "Mise à jour",
+      heure: heureStr,
+      texte: "La 1ère demande a été mise à jour par le candidat.",
+    });
+
     db.prepare(
       `UPDATE pre_applications
        SET discord_username = ?, discord_avatar = ?, submitted_at = ?, status = 'En attente',
            cv_text = ?, cover_letter = ?, id_card_file = ?, id_card_mime = ?,
-           driver_license_file = ?, driver_license_mime = ?
+           driver_license_file = ?, driver_license_mime = ?, messages_json = ?
        WHERE discord_id = ?`
     ).run(
       user.username,
@@ -473,15 +497,24 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
       idCardMime,
       driverLicenseFile,
       driverLicenseMime,
+      JSON.stringify(messages),
       user.id
     );
   } else {
     const salon = "PRE-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+    const initialMessages = [
+      {
+        auteur: "Recruteur",
+        heure: heureStr,
+        texte: `Bonjour ${user.username}, ta 1ère demande est bien enregistrée (dossier ${salon}). Tu peux poser tes questions ici en attendant la validation.`,
+      },
+    ];
+
     db.prepare(
       `INSERT INTO pre_applications
        (discord_id, salon, discord_username, discord_avatar, submitted_at, status, refusal_count, closed,
-        cv_text, cover_letter, id_card_file, id_card_mime, driver_license_file, driver_license_mime, review_note)
-       VALUES (?, ?, ?, ?, ?, 'En attente', 0, 0, ?, ?, ?, ?, ?, ?, '')`
+        cv_text, cover_letter, id_card_file, id_card_mime, driver_license_file, driver_license_mime, review_note, messages_json)
+       VALUES (?, ?, ?, ?, ?, 'En attente', 0, 0, ?, ?, ?, ?, ?, ?, '', ?)`
     ).run(
       user.id,
       salon,
@@ -493,7 +526,8 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
       idCardFile,
       idCardMime,
       driverLicenseFile,
-      driverLicenseMime
+      driverLicenseMime,
+      JSON.stringify(initialMessages)
     );
   }
 
@@ -510,6 +544,37 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
     preApplication: formatPreRow(updated),
     questionnaireUnlocked: updated.status === "Accepté" && !updated.closed,
   });
+});
+
+// Message du candidat dans sa 1ère demande (discussion privée dès l'étape 1)
+app.post("/api/pre-application/message", requireDiscordAuth, (req, res) => {
+  const user = req.session.discordUser;
+  const texte = String(req.body?.texte || "").trim();
+  if (!texte) {
+    return res.status(400).json({ error: "Message vide." });
+  }
+
+  const row = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(user.id);
+  if (!row) {
+    return res.status(404).json({ error: "Aucune 1ère demande trouvée." });
+  }
+  if (row.closed) {
+    return res.status(403).json({ error: "Ce dossier est fermé." });
+  }
+
+  const messages = safeParseMessages(row.messages_json);
+  messages.push({
+    auteur: user.username,
+    heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    texte,
+  });
+
+  db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(
+    JSON.stringify(messages),
+    user.id
+  );
+
+  res.json({ ok: true, messages });
 });
 
 // Enregistrer ou mettre à jour la candidature complète (questionnaire)
@@ -541,7 +606,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   const isUpdate = Boolean(existingApp);
 
   if (existingApp) {
-    const messages = JSON.parse(existingApp.messages_json);
+    const messages = safeParseMessages(existingApp.messages_json);
     messages.push({
       type: "systeme",
       auteur: "Mise à jour",
@@ -556,13 +621,16 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
     ).run(user.username, nowStr, JSON.stringify(formData), JSON.stringify(messages), user.id);
   } else {
     const salon = "PRIV-" + crypto.randomBytes(3).toString("hex").toUpperCase();
-    const initialMessages = [
-      {
-        auteur: "Recruteur",
-        heure: heureStr,
-        texte: `Bonjour ${formData.identite || user.username}, ton questionnaire est bien enregistré (statut : En attente). Tu peux échanger ici avec un recruteur.`,
-      },
-    ];
+    const preMessages = safeParseMessages(preRow.messages_json);
+    const initialMessages = preMessages.length
+      ? preMessages
+      : [
+          {
+            auteur: "Recruteur",
+            heure: heureStr,
+            texte: `Bonjour ${formData.identite || user.username}, ton questionnaire est bien enregistré (statut : En attente). Tu peux échanger ici avec un recruteur.`,
+          },
+        ];
 
     db.prepare(
       `INSERT INTO applications
@@ -590,7 +658,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   res.json({ ok: true, application: formatAppRow(updated) });
 });
 
-// Message du candidat
+// Message du candidat (questionnaire)
 app.post("/api/application/message", requireDiscordAuth, (req, res) => {
   const user = req.session.discordUser;
   const texte = String(req.body?.texte || "").trim();
@@ -607,7 +675,7 @@ app.post("/api/application/message", requireDiscordAuth, (req, res) => {
   }
 
   const payload = JSON.parse(row.payload_json);
-  const messages = JSON.parse(row.messages_json);
+  const messages = safeParseMessages(row.messages_json);
   messages.push({
     auteur: payload.identite || user.username,
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
@@ -677,6 +745,40 @@ app.get("/api/recruiter/pre-applications/:discordId/doc/:kind", requireRecruiter
   res.sendFile(fullPath);
 });
 
+// Envoyer un message recruteur dans une 1ère demande
+app.post("/api/recruiter/pre-applications/:discordId/message", requireRecruiterAuth, async (req, res) => {
+  const { discordId } = req.params;
+  const texte = String(req.body?.texte || "").trim();
+  if (!texte) {
+    return res.status(400).json({ error: "Message vide." });
+  }
+
+  const row = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
+  if (!row) {
+    return res.status(404).json({ error: "Pré-candidature introuvable." });
+  }
+
+  const messages = safeParseMessages(row.messages_json);
+  messages.push({
+    auteur: "Recruteur",
+    heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    texte,
+  });
+
+  db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(
+    JSON.stringify(messages),
+    discordId
+  );
+
+  const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
+  const dmSent = await sendDiscordDM(
+    discordId,
+    `💬 **SAMU 93 — Nouveau message d'un recruteur** (1ère demande \`${row.salon}\`)\n> ${texte}`
+  );
+
+  res.json({ ok: true, dmSent, preApplication: formatPreRow(updated) });
+});
+
 // Accepter ou refuser la 1ère demande (1er refus = 2e chance, 2e refus = dossier fermé)
 app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
@@ -716,9 +818,19 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
     closed = false;
   }
 
+  const messages = safeParseMessages(row.messages_json);
+  if (finalStatus !== "En attente") {
+    messages.push({
+      type: "systeme",
+      auteur: "Suivi 1ère demande",
+      heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+      texte: `Statut mis à jour : ${finalStatus}${reviewNote ? ` — ${reviewNote}` : ""}`,
+    });
+  }
+
   db.prepare(
-    "UPDATE pre_applications SET status = ?, refusal_count = ?, closed = ?, review_note = ? WHERE discord_id = ?"
-  ).run(finalStatus, refusalCount, closed ? 1 : 0, reviewNote, discordId);
+    "UPDATE pre_applications SET status = ?, refusal_count = ?, closed = ?, review_note = ?, messages_json = ? WHERE discord_id = ?"
+  ).run(finalStatus, refusalCount, closed ? 1 : 0, reviewNote, JSON.stringify(messages), discordId);
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
 
@@ -796,7 +908,7 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
     sysMessage = `Le statut de ta candidature est passé de « ${ancienStatut} » à « ${nouveauStatut} ».`;
   }
 
-  const messages = JSON.parse(row.messages_json);
+  const messages = safeParseMessages(row.messages_json);
   if (ancienStatut !== nouveauStatut || requestedStatus === "Refusé") {
     messages.push({
       type: "systeme",
@@ -826,7 +938,7 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
   res.json({ ok: true, dmSent, application: formatAppRow(updated) });
 });
 
-// Envoyer un message recruteur dans un dossier
+// Envoyer un message recruteur dans un dossier questionnaire
 app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const texte = String(req.body?.texte || "").trim();
@@ -839,7 +951,7 @@ app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth,
     return res.status(404).json({ error: "Dossier introuvable." });
   }
 
-  const messages = JSON.parse(row.messages_json);
+  const messages = safeParseMessages(row.messages_json);
   messages.push({
     auteur: "Recruteur",
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
