@@ -460,6 +460,12 @@
       display: block;
       object-fit: contain;
       background: #f8fafc;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .preview-thumb:hover {
+      transform: scale(1.01);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
     }
 
     .roles-grid {
@@ -695,6 +701,71 @@
       border: 1px solid #cbd5e1;
       display: block;
       margin-top: 8px;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .doc-photo:hover {
+      transform: scale(1.01);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+    }
+
+    /* --- VISIONNEUSE / ZOOM PHOTO --- */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(2, 6, 23, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .lightbox-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .lightbox-toolbar button {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lightbox-toolbar button:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .lightbox-stage {
+      width: 100%;
+      max-width: 94vw;
+      height: 82vh;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      transform-origin: center center;
+      transition: transform 0.12s ease;
+      cursor: zoom-out;
     }
 
     /* --- MODE SOMBRE --- */
@@ -1348,11 +1419,11 @@
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="qa-item cat-savoir" style="margin-bottom:0;">
-          <div class="qa-q">Photo Carte d'identité</div>
+          <div class="qa-q">Photo Carte d'identité (clic pour zoomer)</div>
           <img id="preModalCniImg" class="doc-photo" alt="Carte d'identité" />
         </div>
         <div class="qa-item cat-scen" style="margin-bottom:0;">
-          <div class="qa-q">Photo Permis de conduire</div>
+          <div class="qa-q">Photo Permis de conduire (clic pour zoomer)</div>
           <img id="preModalPermisImg" class="doc-photo" alt="Permis de conduire" />
         </div>
       </div>
@@ -1368,7 +1439,7 @@
       </div>
 
       <div class="chat-box">
-        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée dès la 1ère demande</div>
+        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée unique (1ère demande &amp; questionnaire)</div>
         <div id="preModalMessages" class="chat-messages"></div>
         <form id="preModalChatForm" class="chat-form">
           <input type="text" id="preModalMsgInput" placeholder="Écrire un message au candidat (envoie aussi un MP Discord)..." autocomplete="off" />
@@ -1405,13 +1476,28 @@
       <div id="modalReponses"></div>
 
       <div class="chat-box">
-        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée avec le candidat</div>
+        <div class="msg-meta" style="margin-bottom:8px;">Discussion privée unique avec le candidat</div>
         <div id="modalMessages" class="chat-messages"></div>
         <form id="modalChatForm" class="chat-form">
           <input type="text" id="modalMsgInput" placeholder="Écrire un message au candidat..." autocomplete="off" />
           <button type="submit" class="btn teal" id="btnSendModalMsg">Envoyer</button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- VISIONNEUSE ZOOM PHOTO -->
+  <div id="imageLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Agrandissement du document">
+    <div class="lightbox-toolbar">
+      <span id="lightboxTitle">Document</span>
+      <button type="button" id="lightboxZoomOut" aria-label="Dézoomer">−</button>
+      <span id="lightboxZoomLabel">100%</span>
+      <button type="button" id="lightboxZoomIn" aria-label="Zoomer">+</button>
+      <button type="button" id="lightboxReset">Réinitialiser</button>
+      <button type="button" id="lightboxClose">✕ Fermer</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Document agrandi" />
     </div>
   </div>
 
@@ -1568,10 +1654,10 @@
 
     function getActiveDiscussionThread() {
       if (currentApplication) {
-        return { kind: "application", item: currentApplication, label: "Questionnaire" };
+        return { kind: "application", item: currentApplication, label: "Fil unique • Questionnaire" };
       }
       if (currentPreApplication) {
-        return { kind: "pre", item: currentPreApplication, label: "1ère demande" };
+        return { kind: "pre", item: currentPreApplication, label: "Fil unique • 1ère demande" };
       }
       return null;
     }
@@ -2124,14 +2210,15 @@
       });
       const out = await res.json();
       if (res.ok && out.messages) {
-        thread.item.messages = out.messages;
+        if (currentApplication) currentApplication.messages = out.messages;
+        if (currentPreApplication) currentPreApplication.messages = out.messages;
         renderDiscussion();
         if (estAuthentifieRecruteur) {
           await chargerCandidaturesRecruteur();
-          if (thread.kind === "application" && discordIdDossierOuvert === thread.item.discordId) {
+          if (discordIdDossierOuvert === thread.item.discordId) {
             renderModalContenu();
           }
-          if (thread.kind === "pre" && discordIdPreOuvert === thread.item.discordId) {
+          if (discordIdPreOuvert === thread.item.discordId) {
             renderPreModalMessages();
           }
         }
@@ -2429,13 +2516,15 @@
         return;
       }
 
-      if (currentUser && currentUser.id === discordIdPreOuvert && currentPreApplication) {
-        currentPreApplication = out.preApplication;
+      if (currentUser && currentUser.id === discordIdPreOuvert) {
+        if (currentPreApplication) currentPreApplication = out.preApplication;
+        if (currentApplication) currentApplication.messages = out.preApplication.messages;
         renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
       notifyDmStatus(out);
       renderPreModalMessages();
+      if (discordIdDossierOuvert === discordIdPreOuvert) renderModalContenu();
     });
 
     window.changerStatutPre = async function(discordId, nouveauStatut, noteOverride = null) {
@@ -2458,6 +2547,7 @@
       if (currentUser && currentUser.id === discordId) {
         currentPreApplication = out.preApplication;
         questionnaireUnlocked = currentPreApplication.status === "Accepté" && !currentPreApplication.closed;
+        if (currentApplication) currentApplication.messages = currentPreApplication.messages;
         appliquerEtatPreCandidature(currentPreApplication);
         renderDiscussion();
       }
@@ -2534,6 +2624,7 @@
 
       if (currentApplication && currentApplication.discordId === discordId) {
         currentApplication = out.application;
+        if (currentPreApplication) currentPreApplication.messages = currentApplication.messages;
         appliquerDossierAuFormulaire(currentApplication);
         majBadges();
         renderDiscussion();
@@ -2663,11 +2754,13 @@
 
       if (currentApplication && currentApplication.discordId === discordIdDossierOuvert) {
         currentApplication = out.application;
+        if (currentPreApplication) currentPreApplication.messages = currentApplication.messages;
         renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
       notifyDmStatus(out);
       renderModalContenu();
+      if (discordIdPreOuvert === discordIdDossierOuvert) renderPreModalMessages();
     });
 
     function renderTableau() {
@@ -2703,6 +2796,77 @@
         `;
       }).join("");
     }
+
+    // --- VISIONNEUSE / ZOOM SUR LES PHOTOS ---
+    const imageLightbox = document.getElementById("imageLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxZoomLabel = document.getElementById("lightboxZoomLabel");
+    let lightboxScale = 1;
+
+    function updateLightboxZoom() {
+      lightboxImg.style.transform = `scale(${lightboxScale})`;
+      lightboxZoomLabel.textContent = `${Math.round(lightboxScale * 100)}%`;
+    }
+
+    function openLightbox(src, title = "Document") {
+      if (!src) return;
+      lightboxScale = 1;
+      lightboxImg.src = src;
+      lightboxTitle.textContent = title;
+      updateLightboxZoom();
+      imageLightbox.classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      imageLightbox.classList.add("hidden");
+      lightboxImg.src = "";
+    }
+
+    document.getElementById("preModalCniImg").addEventListener("click", (e) => {
+      openLightbox(e.currentTarget.src, "Carte d'identité");
+    });
+    document.getElementById("preModalPermisImg").addEventListener("click", (e) => {
+      openLightbox(e.currentTarget.src, "Permis de conduire");
+    });
+    document.getElementById("cniPreview").addEventListener("click", (e) => {
+      openLightbox(e.currentTarget.src, "Aperçu carte d'identité");
+    });
+    document.getElementById("permisPreview").addEventListener("click", (e) => {
+      openLightbox(e.currentTarget.src, "Aperçu permis de conduire");
+    });
+
+    document.getElementById("lightboxZoomIn").addEventListener("click", () => {
+      lightboxScale = Math.min(4, Number((lightboxScale + 0.25).toFixed(2)));
+      updateLightboxZoom();
+    });
+    document.getElementById("lightboxZoomOut").addEventListener("click", () => {
+      lightboxScale = Math.max(0.5, Number((lightboxScale - 0.25).toFixed(2)));
+      updateLightboxZoom();
+    });
+    document.getElementById("lightboxReset").addEventListener("click", () => {
+      lightboxScale = 1;
+      updateLightboxZoom();
+    });
+    document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+    document.getElementById("lightboxStage").addEventListener("click", (e) => {
+      if (e.target.id === "lightboxStage" || e.target.id === "lightboxImg") {
+        closeLightbox();
+      }
+    });
+    document.getElementById("lightboxStage").addEventListener("wheel", (e) => {
+      if (imageLightbox.classList.contains("hidden")) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      lightboxScale = Math.min(4, Math.max(0.5, Number((lightboxScale + delta).toFixed(2))));
+      updateLightboxZoom();
+    }, { passive: false });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !imageLightbox.classList.contains("hidden")) {
+        closeLightbox();
+      }
+    });
 
     verifierErreurQuery();
     chargerSession();

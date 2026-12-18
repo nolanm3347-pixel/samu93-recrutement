@@ -43,13 +43,15 @@ const {
   DISCORD_BOT_TOKEN,
   DISCORD_GUILD_ID,
   DISCORD_REDIRECT_URI,
-  FRONTEND_URL = "http://localhost:3000",
+  FRONTEND_URL = "https://samu93-recrutement.onrender.com",
 } = process.env;
 
 if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET || !DISCORD_BOT_TOKEN || !DISCORD_GUILD_ID || !DISCORD_REDIRECT_URI) {
   console.error("Erreur : vérifie que toutes les variables DISCORD_* sont bien renseignées dans .env");
   process.exit(1);
 }
+
+const cleanFrontendUrl = String(FRONTEND_URL).replace(/\/+$/, "");
 
 async function sendDiscordDM(userId, content) {
   if (!DISCORD_BOT_TOKEN || !userId || !content) return false;
@@ -157,6 +159,8 @@ function ensureColumns() {
 }
 ensureColumns();
 
+app.set("trust proxy", 1);
+
 app.use(express.json({ limit: "25mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(
@@ -165,9 +169,11 @@ app.use(
     secret: SESSION_SECRET || "secret_temporaire_a_changer",
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     cookie: {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.NODE_ENV === "production" || cleanFrontendUrl.startsWith("https://"),
       maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   })
@@ -226,6 +232,23 @@ function safeParseMessages(raw) {
   }
 }
 
+// Fil de discussion unique synchronisé entre la 1ère demande et le questionnaire
+function saveUnifiedMessages(discordId, messages) {
+  const json = JSON.stringify(Array.isArray(messages) ? messages : []);
+  db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(json, discordId);
+  db.prepare("UPDATE applications SET messages_json = ? WHERE discord_id = ?").run(json, discordId);
+}
+
+function getUnifiedMessages(discordId, fallbackRaw) {
+  const preRow = db.prepare("SELECT messages_json FROM pre_applications WHERE discord_id = ?").get(discordId);
+  const appRow = db.prepare("SELECT messages_json FROM applications WHERE discord_id = ?").get(discordId);
+  const preMsgs = safeParseMessages(preRow?.messages_json);
+  const appMsgs = safeParseMessages(appRow?.messages_json);
+  if (appMsgs.length >= preMsgs.length && appMsgs.length > 0) return appMsgs;
+  if (preMsgs.length > 0) return preMsgs;
+  return safeParseMessages(fallbackRaw);
+}
+
 function formatPreRow(row) {
   if (!row) return null;
   return {
@@ -241,7 +264,7 @@ function formatPreRow(row) {
     hasIdCard: Boolean(row.id_card_file),
     hasDriverLicense: Boolean(row.driver_license_file),
     reviewNote: row.review_note || "",
-    messages: safeParseMessages(row.messages_json),
+    messages: getUnifiedMessages(row.discord_id, row.messages_json),
   };
 }
 
@@ -256,7 +279,7 @@ function formatAppRow(row) {
     refusalCount: Number(row.refusal_count || 0),
     closed: Boolean(row.closed),
     data: JSON.parse(row.payload_json),
-    messages: safeParseMessages(row.messages_json),
+    messages: getUnifiedMessages(row.discord_id, row.messages_json),
   };
 }
 
@@ -290,7 +313,13 @@ app.get("/auth/discord", (req, res) => {
     state,
   });
 
-  res.redirect(`https://discord.com/api/oauth2/authorize?${params.toString()}`);
+  req.session.save((err) => {
+    if (err) {
+      console.error("Erreur sauvegarde session OAuth:", err);
+      return res.redirect(`${cleanFrontendUrl}/?authError=server_error`);
+    }
+    res.redirect(`https://discord.com/api/oauth2/authorize?${params.toString()}`);
+  });
 });
 
 // Callback Discord
@@ -298,7 +327,7 @@ app.get("/auth/discord/callback", async (req, res) => {
   try {
     const { code, state } = req.query;
     if (!code || !state || state !== req.session.oauthState) {
-      return res.redirect(`${FRONTEND_URL}/?authError=state_invalid`);
+      return res.redirect(`${cleanFrontendUrl}/?authError=state_invalid`);
     }
     delete req.session.oauthState;
 
@@ -315,7 +344,8 @@ app.get("/auth/discord/callback", async (req, res) => {
     });
 
     if (!tokenRes.ok) {
-      return res.redirect(`${FRONTEND_URL}/?authError=token_failed`);
+      console.error("Erreur échange token Discord:", tokenRes.status, await tokenRes.text());
+      return res.redirect(`${cleanFrontendUrl}/?authError=token_failed`);
     }
     const tokenData = await tokenRes.json();
 
@@ -323,10 +353,12 @@ app.get("/auth/discord/callback", async (req, res) => {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
     if (!userRes.ok) {
-      return res.redirect(`${FRONTEND_URL}/?authError=user_failed`);
+      console.error("Erreur profil Discord:", userRes.status, await userRes.text());
+      return res.redirect(`${cleanFrontendUrl}/?authError=user_failed`);
     }
     const user = await userRes.json();
 
+    // Vérification simple : uniquement la présence sur le serveur Discord (aucun rôle requis)
     const memberRes = await fetch(
       `https://discord.com/api/guilds/${DISCORD_GUILD_ID}/members/${user.id}`,
       {
@@ -334,12 +366,11 @@ app.get("/auth/discord/callback", async (req, res) => {
       }
     );
 
-    const inGuild = memberRes.status === 200;
-    let roles = [];
-    if (inGuild) {
-      const memberData = await memberRes.json();
-      roles = Array.isArray(memberData.roles) ? memberData.roles : [];
+    if (memberRes.status !== 200 && memberRes.status !== 404) {
+      console.error("Erreur vérification membre Discord:", memberRes.status, await memberRes.text());
     }
+
+    const inGuild = memberRes.status === 200;
 
     req.session.discordUser = {
       id: user.id,
@@ -349,17 +380,22 @@ app.get("/auth/discord/callback", async (req, res) => {
         ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
         : null,
       inGuild,
-      roles,
     };
 
-    if (!inGuild) {
-      return res.redirect(`${FRONTEND_URL}/?authError=not_in_guild`);
-    }
+    const targetUrl = inGuild
+      ? `${cleanFrontendUrl}/`
+      : `${cleanFrontendUrl}/?authError=not_in_guild`;
 
-    return res.redirect(`${FRONTEND_URL}/`);
+    return req.session.save((err) => {
+      if (err) {
+        console.error("Erreur sauvegarde session callback:", err);
+        return res.redirect(`${cleanFrontendUrl}/?authError=server_error`);
+      }
+      return res.redirect(targetUrl);
+    });
   } catch (err) {
     console.error("Erreur OAuth Discord:", err);
-    return res.redirect(`${FRONTEND_URL}/?authError=server_error`);
+    return res.redirect(`${cleanFrontendUrl}/?authError=server_error`);
   }
 });
 
@@ -367,7 +403,11 @@ app.get("/auth/discord/callback", async (req, res) => {
 app.post("/auth/logout", (req, res) => {
   const wasRecruiter = Boolean(req.session?.isRecruiter);
   req.session.destroy(() => {
-    res.clearCookie("samu93.sid");
+    res.clearCookie("samu93.sid", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production" || cleanFrontendUrl.startsWith("https://"),
+    });
     res.json({ ok: true, isRecruiter: wasRecruiter });
   });
 });
@@ -473,7 +513,7 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   const isUpdate = Boolean(existing);
 
   if (existing) {
-    const messages = safeParseMessages(existing.messages_json);
+    const messages = getUnifiedMessages(user.id, existing.messages_json);
     messages.push({
       type: "systeme",
       auteur: "Mise à jour",
@@ -485,7 +525,7 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
       `UPDATE pre_applications
        SET discord_username = ?, discord_avatar = ?, submitted_at = ?, status = 'En attente',
            cv_text = ?, cover_letter = ?, id_card_file = ?, id_card_mime = ?,
-           driver_license_file = ?, driver_license_mime = ?, messages_json = ?
+           driver_license_file = ?, driver_license_mime = ?
        WHERE discord_id = ?`
     ).run(
       user.username,
@@ -497,9 +537,9 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
       idCardMime,
       driverLicenseFile,
       driverLicenseMime,
-      JSON.stringify(messages),
       user.id
     );
+    saveUnifiedMessages(user.id, messages);
   } else {
     const salon = "PRE-" + crypto.randomBytes(3).toString("hex").toUpperCase();
     const initialMessages = [
@@ -529,6 +569,7 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
       driverLicenseMime,
       JSON.stringify(initialMessages)
     );
+    saveUnifiedMessages(user.id, initialMessages);
   }
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(user.id);
@@ -546,7 +587,7 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   });
 });
 
-// Message du candidat dans sa 1ère demande (discussion privée dès l'étape 1)
+// Message du candidat dans sa 1ère demande (fil unique)
 app.post("/api/pre-application/message", requireDiscordAuth, (req, res) => {
   const user = req.session.discordUser;
   const texte = String(req.body?.texte || "").trim();
@@ -562,18 +603,14 @@ app.post("/api/pre-application/message", requireDiscordAuth, (req, res) => {
     return res.status(403).json({ error: "Ce dossier est fermé." });
   }
 
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(user.id, row.messages_json);
   messages.push({
     auteur: user.username,
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
     texte,
   });
 
-  db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(
-    JSON.stringify(messages),
-    user.id
-  );
-
+  saveUnifiedMessages(user.id, messages);
   res.json({ ok: true, messages });
 });
 
@@ -606,7 +643,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   const isUpdate = Boolean(existingApp);
 
   if (existingApp) {
-    const messages = safeParseMessages(existingApp.messages_json);
+    const messages = getUnifiedMessages(user.id, existingApp.messages_json);
     messages.push({
       type: "systeme",
       auteur: "Mise à jour",
@@ -616,14 +653,15 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
 
     db.prepare(
       `UPDATE applications
-       SET discord_username = ?, submitted_at = ?, status = 'En attente', payload_json = ?, messages_json = ?
+       SET discord_username = ?, submitted_at = ?, status = 'En attente', payload_json = ?
        WHERE discord_id = ?`
-    ).run(user.username, nowStr, JSON.stringify(formData), JSON.stringify(messages), user.id);
+    ).run(user.username, nowStr, JSON.stringify(formData), user.id);
+    saveUnifiedMessages(user.id, messages);
   } else {
     const salon = "PRIV-" + crypto.randomBytes(3).toString("hex").toUpperCase();
-    const preMessages = safeParseMessages(preRow.messages_json);
-    const initialMessages = preMessages.length
-      ? preMessages
+    const unified = getUnifiedMessages(user.id, preRow.messages_json);
+    const initialMessages = unified.length
+      ? unified
       : [
           {
             auteur: "Recruteur",
@@ -645,6 +683,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
       JSON.stringify(formData),
       JSON.stringify(initialMessages)
     );
+    saveUnifiedMessages(user.id, initialMessages);
   }
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(user.id);
@@ -658,7 +697,7 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   res.json({ ok: true, application: formatAppRow(updated) });
 });
 
-// Message du candidat (questionnaire)
+// Message du candidat (questionnaire / fil unique)
 app.post("/api/application/message", requireDiscordAuth, (req, res) => {
   const user = req.session.discordUser;
   const texte = String(req.body?.texte || "").trim();
@@ -675,18 +714,14 @@ app.post("/api/application/message", requireDiscordAuth, (req, res) => {
   }
 
   const payload = JSON.parse(row.payload_json);
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(user.id, row.messages_json);
   messages.push({
     auteur: payload.identite || user.username,
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
     texte,
   });
 
-  db.prepare("UPDATE applications SET messages_json = ? WHERE discord_id = ?").run(
-    JSON.stringify(messages),
-    user.id
-  );
-
+  saveUnifiedMessages(user.id, messages);
   res.json({ ok: true, messages });
 });
 
@@ -697,12 +732,16 @@ app.post("/api/recruiter/login", (req, res) => {
     return res.status(401).json({ error: "Mot de passe incorrect." });
   }
   req.session.isRecruiter = true;
-  res.json({ ok: true, isRecruiter: true });
+  req.session.save(() => {
+    res.json({ ok: true, isRecruiter: true });
+  });
 });
 
 app.post("/api/recruiter/logout", (req, res) => {
   req.session.isRecruiter = false;
-  res.json({ ok: true, isRecruiter: false });
+  req.session.save(() => {
+    res.json({ ok: true, isRecruiter: false });
+  });
 });
 
 // Lister pré-candidatures + candidatures (recruteur)
@@ -745,7 +784,7 @@ app.get("/api/recruiter/pre-applications/:discordId/doc/:kind", requireRecruiter
   res.sendFile(fullPath);
 });
 
-// Envoyer un message recruteur dans une 1ère demande
+// Envoyer un message recruteur dans une 1ère demande (fil unique)
 app.post("/api/recruiter/pre-applications/:discordId/message", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const texte = String(req.body?.texte || "").trim();
@@ -758,22 +797,19 @@ app.post("/api/recruiter/pre-applications/:discordId/message", requireRecruiterA
     return res.status(404).json({ error: "Pré-candidature introuvable." });
   }
 
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(discordId, row.messages_json);
   messages.push({
     auteur: "Recruteur",
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
     texte,
   });
 
-  db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(
-    JSON.stringify(messages),
-    discordId
-  );
+  saveUnifiedMessages(discordId, messages);
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
   const dmSent = await sendDiscordDM(
     discordId,
-    `💬 **SAMU 93 — Nouveau message d'un recruteur** (1ère demande \`${row.salon}\`)\n> ${texte}`
+    `💬 **SAMU 93 — Nouveau message d'un recruteur** (dossier \`${row.salon}\`)\n> ${texte}`
   );
 
   res.json({ ok: true, dmSent, preApplication: formatPreRow(updated) });
@@ -818,7 +854,7 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
     closed = false;
   }
 
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(discordId, row.messages_json);
   if (finalStatus !== "En attente") {
     messages.push({
       type: "systeme",
@@ -829,8 +865,9 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
   }
 
   db.prepare(
-    "UPDATE pre_applications SET status = ?, refusal_count = ?, closed = ?, review_note = ?, messages_json = ? WHERE discord_id = ?"
-  ).run(finalStatus, refusalCount, closed ? 1 : 0, reviewNote, JSON.stringify(messages), discordId);
+    "UPDATE pre_applications SET status = ?, refusal_count = ?, closed = ?, review_note = ? WHERE discord_id = ?"
+  ).run(finalStatus, refusalCount, closed ? 1 : 0, reviewNote, discordId);
+  saveUnifiedMessages(discordId, messages);
 
   const updated = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
 
@@ -908,7 +945,7 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
     sysMessage = `Le statut de ta candidature est passé de « ${ancienStatut} » à « ${nouveauStatut} ».`;
   }
 
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(discordId, row.messages_json);
   if (ancienStatut !== nouveauStatut || requestedStatus === "Refusé") {
     messages.push({
       type: "systeme",
@@ -919,8 +956,9 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
   }
 
   db.prepare(
-    "UPDATE applications SET status = ?, refusal_count = ?, closed = ?, messages_json = ? WHERE discord_id = ?"
-  ).run(nouveauStatut, refusalCount, closed ? 1 : 0, JSON.stringify(messages), discordId);
+    "UPDATE applications SET status = ?, refusal_count = ?, closed = ? WHERE discord_id = ?"
+  ).run(nouveauStatut, refusalCount, closed ? 1 : 0, discordId);
+  saveUnifiedMessages(discordId, messages);
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
 
@@ -938,7 +976,7 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
   res.json({ ok: true, dmSent, application: formatAppRow(updated) });
 });
 
-// Envoyer un message recruteur dans un dossier questionnaire
+// Envoyer un message recruteur dans un dossier questionnaire (fil unique)
 app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const texte = String(req.body?.texte || "").trim();
@@ -951,17 +989,14 @@ app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth,
     return res.status(404).json({ error: "Dossier introuvable." });
   }
 
-  const messages = safeParseMessages(row.messages_json);
+  const messages = getUnifiedMessages(discordId, row.messages_json);
   messages.push({
     auteur: "Recruteur",
     heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
     texte,
   });
 
-  db.prepare("UPDATE applications SET messages_json = ? WHERE discord_id = ?").run(
-    JSON.stringify(messages),
-    discordId
-  );
+  saveUnifiedMessages(discordId, messages);
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
   const dmSent = await sendDiscordDM(
