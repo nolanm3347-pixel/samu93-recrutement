@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Recrutement RP — Urgences &amp; SMUR (Paris / 93) | SAMU 93</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="/publicecussonsamu93.png?v=1" />
+  <link rel="shortcut icon" type="image/png" href="/publicecussonsamu93.png?v=1" />
+  <link rel="apple-touch-icon" href="/publicecussonsamu93.png?v=1" />
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #bfdbfe 0%, #c7d2fe 36%, #99f6e4 74%, #bae6fd 100%);
@@ -68,6 +71,31 @@
       .hero-banner { grid-template-columns: 1fr; }
     }
     .hero-banner .sub { color: #e0f2fe; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-logo {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      padding: 2px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 50%;
+    }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .chip {
       display: inline-flex;
@@ -669,10 +697,15 @@
     <!-- BANDEAU VISUEL SAMU 93 -->
     <div class="hero-banner">
       <div>
-        <div class="chips">
-          <span class="chip blue">SAMU 93 • CHU AVICENNE (AP-HP)</span>
-          <span class="chip red">15 • BOBIGNY / 93</span>
-          <span class="chip teal">SMUR &amp; RÉGULATION</span>
+        <div class="brand-row">
+          <div class="brand-logo">
+            <img src="/publicecussonsamu93.png?v=1" alt="Écusson SAMU SMUR 93" />
+          </div>
+          <div class="chips" style="margin-bottom:0;">
+            <span class="chip blue">SAMU 93 • CHU AVICENNE (AP-HP)</span>
+            <span class="chip red">15 • BOBIGNY / 93</span>
+            <span class="chip teal">SMUR &amp; RÉGULATION</span>
+          </div>
         </div>
         <h1>Recrutement RP — Urgences &amp; SMUR (Paris / 93)</h1>
         <p class="sub">Pôle préhospitalier &amp; régulation médicale — Rejoins les équipes de Seine-Saint-Denis pour un roleplay médical immersif, vivant et coordonné avec les secours franciliens.</p>
