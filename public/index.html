@@ -37,6 +37,108 @@
       color: var(--ink);
       line-height: 1.5;
     }
+    body.is-loading { overflow: hidden; }
+
+    /* --- ÉCRAN DE CHARGEMENT --- */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #0b1736 0%, #1d4ed8 52%, #0d9488 100%);
+      color: #ffffff;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-card {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      padding: 32px 26px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+    }
+    .splash-ring-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #5eead4;
+      border-right-color: #93c5fd;
+      animation: splashSpin 1.15s linear infinite;
+    }
+    .splash-logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 3px;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
+      overflow: hidden;
+      animation: splashPulse 2s ease-in-out infinite;
+    }
+    .splash-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+    .splash-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .splash-status {
+      margin: 6px 0 16px;
+      font-size: 13px;
+      color: #dbeafe;
+      font-weight: 600;
+    }
+    .splash-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .splash-bar > div {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #93c5fd, #5eead4, #ffffff);
+      animation: splashBar 1.3s ease-in-out infinite;
+    }
+    @keyframes splashSpin { to { transform: rotate(360deg); } }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes splashBar {
+      0% { transform: translateX(-85%); width: 55%; }
+      50% { transform: translateX(65%); width: 70%; }
+      100% { transform: translateX(210%); width: 55%; }
+    }
+
     .page {
       max-width: 1100px;
       margin: 22px auto;
@@ -616,6 +718,10 @@
       --green-ink: #86efac;
     }
 
+    body.dark-mode .splash-screen {
+      background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #115e59 100%);
+    }
+
     body.dark-mode .panel,
     body.dark-mode .panel.tint-blue,
     body.dark-mode .panel.tint-teal,
@@ -692,7 +798,22 @@
     body.dark-mode .preview-thumb { background: #0f172a; border-color: #475569; }
   </style>
 </head>
-<body>
+<body class="is-loading">
+  <!-- ÉCRAN DE CHARGEMENT -->
+  <div id="splashScreen" class="splash-screen" role="status" aria-live="polite">
+    <div class="splash-card">
+      <div class="splash-ring-wrap">
+        <div class="splash-ring"></div>
+        <div class="splash-logo">
+          <img src="/publicecussonsamu93.png?v=1" alt="Écusson SAMU SMUR 93" />
+        </div>
+      </div>
+      <h2 class="splash-title">SAMU 93 • CHU Avicenne</h2>
+      <p id="splashStatus" class="splash-status">Connexion en cours, vérification Discord...</p>
+      <div class="splash-bar"><div></div></div>
+    </div>
+  </div>
+
   <div class="page">
     <!-- BANDEAU VISUEL SAMU 93 -->
     <div class="hero-banner">
@@ -780,7 +901,7 @@
         <button type="button" class="btn" id="btnLogout">Déconnexion</button>
       </div>
       <div id="guestLoginBtnWrap">
-        <a href="/auth/discord" class="btn discord">Connexion avec Discord</a>
+        <a href="/auth/discord" class="btn discord js-discord-login">Connexion avec Discord</a>
       </div>
     </div>
 
@@ -814,7 +935,7 @@
         <p id="gateText" class="sub" style="margin-bottom:14px;">
           Clique sur <strong>Connexion avec Discord</strong> pour vérifier ton appartenance au serveur et envoyer ta 1ère demande (CV, lettre de motivation, carte d'identité et permis).
         </p>
-        <a href="/auth/discord" class="btn discord">Connexion avec Discord</a>
+        <a href="/auth/discord" class="btn discord js-discord-login">Connexion avec Discord</a>
       </div>
 
       <div id="memberFormWrap" class="hidden">
@@ -1295,6 +1416,26 @@
   </div>
 
   <script>
+    // --- ÉCRAN DE CHARGEMENT ---
+    const splashScreen = document.getElementById("splashScreen");
+    const splashStatus = document.getElementById("splashStatus");
+    let splashHideTimer = null;
+
+    function showSplash(message = "Connexion en cours...") {
+      clearTimeout(splashHideTimer);
+      splashStatus.textContent = message;
+      document.body.classList.add("is-loading");
+      splashScreen.classList.remove("fade-out");
+    }
+
+    function hideSplash(delay = 220) {
+      clearTimeout(splashHideTimer);
+      splashHideTimer = setTimeout(() => {
+        splashScreen.classList.add("fade-out");
+        document.body.classList.remove("is-loading");
+      }, delay);
+    }
+
     // --- MODE SOMBRE ---
     const btnToggleTheme = document.getElementById("btnToggleTheme");
     function appliquerTheme(theme) {
@@ -1526,6 +1667,12 @@
     document.getElementById("btnAllerFormulaire").addEventListener("click", () => activerOnglet("form"));
     document.getElementById("btnRetourRecruteur").addEventListener("click", () => activerOnglet("recruteur"));
 
+    document.querySelectorAll(".js-discord-login").forEach((link) => {
+      link.addEventListener("click", () => {
+        showSplash("Redirection vers Discord...");
+      });
+    });
+
     function renderBulles(messages) {
       if (!messages || !messages.length) {
         return '<div class="meta-note">Aucun message pour le moment.</div>';
@@ -1731,67 +1878,71 @@
     }
 
     async function chargerSession() {
-      const res = await fetch("/api/me");
-      const data = await res.json();
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
 
-      estAuthentifieRecruteur = Boolean(data.isRecruiter);
+        estAuthentifieRecruteur = Boolean(data.isRecruiter);
 
-      const guestBox = document.getElementById("guestAuthBox");
-      const userBox = document.getElementById("userAuthBox");
-      const guestBtnWrap = document.getElementById("guestLoginBtnWrap");
-      const gatePanel = document.getElementById("gatePanel");
-      const formWrap = document.getElementById("memberFormWrap");
+        const guestBox = document.getElementById("guestAuthBox");
+        const userBox = document.getElementById("userAuthBox");
+        const guestBtnWrap = document.getElementById("guestLoginBtnWrap");
+        const gatePanel = document.getElementById("gatePanel");
+        const formWrap = document.getElementById("memberFormWrap");
 
-      if (!data.authenticated || !data.user) {
-        currentUser = null;
-        currentPreApplication = null;
-        questionnaireUnlocked = false;
-        currentApplication = null;
-        guestBox.classList.remove("hidden");
-        userBox.classList.add("hidden");
-        guestBtnWrap.classList.remove("hidden");
-        gatePanel.classList.remove("hidden");
-        formWrap.classList.add("hidden");
-        document.getElementById("gateTitle").textContent = "Connexion Discord nécessaire";
-        document.getElementById("gateText").textContent =
-          "Clique sur « Connexion avec Discord » pour vérifier ton appartenance au serveur et envoyer ta 1ère demande.";
-      } else {
-        currentUser = data.user;
-        currentPreApplication = data.preApplication || null;
-        questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
-        currentApplication = data.application || null;
-
-        guestBox.classList.add("hidden");
-        userBox.classList.remove("hidden");
-        guestBtnWrap.classList.add("hidden");
-        document.getElementById("userName").textContent = currentUser.username;
-        const avatarEl = document.getElementById("userAvatar");
-        if (currentUser.avatar) {
-          avatarEl.src = currentUser.avatar;
-          avatarEl.classList.remove("hidden");
-        } else {
-          avatarEl.classList.add("hidden");
-        }
-
-        if (!currentUser.inGuild) {
+        if (!data.authenticated || !data.user) {
+          currentUser = null;
+          currentPreApplication = null;
+          questionnaireUnlocked = false;
+          currentApplication = null;
+          guestBox.classList.remove("hidden");
+          userBox.classList.add("hidden");
+          guestBtnWrap.classList.remove("hidden");
           gatePanel.classList.remove("hidden");
           formWrap.classList.add("hidden");
-          document.getElementById("gateTitle").textContent = "Membre non détecté sur le serveur Discord SAMU 93";
+          document.getElementById("gateTitle").textContent = "Connexion Discord nécessaire";
           document.getElementById("gateText").textContent =
-            "Ton compte est bien connecté, mais il n'a pas été trouvé sur le serveur SAMU 93. Rejoins le serveur puis reconnecte-toi.";
+            "Clique sur « Connexion avec Discord » pour vérifier ton appartenance au serveur et envoyer ta 1ère demande.";
         } else {
-          gatePanel.classList.add("hidden");
-          formWrap.classList.remove("hidden");
-          appliquerEtatPreCandidature(currentPreApplication);
-          appliquerDossierAuFormulaire(currentApplication);
-        }
-      }
+          currentUser = data.user;
+          currentPreApplication = data.preApplication || null;
+          questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
+          currentApplication = data.application || null;
 
-      if (estAuthentifieRecruteur) {
-        await chargerCandidaturesRecruteur();
+          guestBox.classList.add("hidden");
+          userBox.classList.remove("hidden");
+          guestBtnWrap.classList.add("hidden");
+          document.getElementById("userName").textContent = currentUser.username;
+          const avatarEl = document.getElementById("userAvatar");
+          if (currentUser.avatar) {
+            avatarEl.src = currentUser.avatar;
+            avatarEl.classList.remove("hidden");
+          } else {
+            avatarEl.classList.add("hidden");
+          }
+
+          if (!currentUser.inGuild) {
+            gatePanel.classList.remove("hidden");
+            formWrap.classList.add("hidden");
+            document.getElementById("gateTitle").textContent = "Membre non détecté sur le serveur Discord SAMU 93";
+            document.getElementById("gateText").textContent =
+              "Ton compte est bien connecté, mais il n'a pas été trouvé sur le serveur SAMU 93. Rejoins le serveur puis reconnecte-toi.";
+          } else {
+            gatePanel.classList.add("hidden");
+            formWrap.classList.remove("hidden");
+            appliquerEtatPreCandidature(currentPreApplication);
+            appliquerDossierAuFormulaire(currentApplication);
+          }
+        }
+
+        if (estAuthentifieRecruteur) {
+          await chargerCandidaturesRecruteur();
+        }
+        majBadges();
+        renderDiscussion();
+      } finally {
+        hideSplash(260);
       }
-      majBadges();
-      renderDiscussion();
     }
 
     function verifierErreurQuery() {
@@ -1810,6 +1961,7 @@
     }
 
     document.getElementById("btnLogout").addEventListener("click", async () => {
+      showSplash("Déconnexion en cours...");
       await fetch("/auth/logout", { method: "POST" });
       hideGlobalBanner();
       await chargerSession();
@@ -2027,21 +2179,26 @@
 
     document.getElementById("btnValiderMdp").addEventListener("click", async () => {
       const password = document.getElementById("mdpRecruteurInput").value;
-      const res = await fetch("/api/recruiter/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const out = await res.json();
-      if (res.ok && out.isRecruiter) {
-        estAuthentifieRecruteur = true;
-        mdpBanner.classList.add("hidden");
-        document.getElementById("mdpRecruteurInput").value = "";
-        await majVueRecruteur();
-      } else {
-        mdpBanner.textContent = out.error || "Mot de passe incorrect.";
-        mdpBanner.className = "banner err";
-        mdpBanner.classList.remove("hidden");
+      showSplash("Chargement de l'espace recruteur...");
+      try {
+        const res = await fetch("/api/recruiter/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        });
+        const out = await res.json();
+        if (res.ok && out.isRecruiter) {
+          estAuthentifieRecruteur = true;
+          mdpBanner.classList.add("hidden");
+          document.getElementById("mdpRecruteurInput").value = "";
+          await majVueRecruteur();
+        } else {
+          mdpBanner.textContent = out.error || "Mot de passe incorrect.";
+          mdpBanner.className = "banner err";
+          mdpBanner.classList.remove("hidden");
+        }
+      } finally {
+        hideSplash(160);
       }
     });
 
@@ -2053,17 +2210,22 @@
     });
 
     document.getElementById("btnVerrouiller").addEventListener("click", async () => {
-      await fetch("/api/recruiter/logout", { method: "POST" });
-      estAuthentifieRecruteur = false;
-      listePreRecruteur = [];
-      listeRecruteur = [];
-      fermerModal();
-      fermerPreModal();
-      majBadges();
-      if (!vueArchives.classList.contains("hidden")) {
-        activerOnglet("recruteur");
-      } else {
-        await majVueRecruteur();
+      showSplash("Verrouillage de l'espace recruteur...");
+      try {
+        await fetch("/api/recruiter/logout", { method: "POST" });
+        estAuthentifieRecruteur = false;
+        listePreRecruteur = [];
+        listeRecruteur = [];
+        fermerModal();
+        fermerPreModal();
+        majBadges();
+        if (!vueArchives.classList.contains("hidden")) {
+          activerOnglet("recruteur");
+        } else {
+          await majVueRecruteur();
+        }
+      } finally {
+        hideSplash(160);
       }
     });
 
