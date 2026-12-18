@@ -1239,6 +1239,35 @@
       document.getElementById("globalBanner").classList.add("hidden");
     }
 
+    async function handleSessionExpired(bannerEl, message = "Ta session Discord a expiré. Reconnecte-toi pour continuer.") {
+      currentUser = null;
+      currentPreApplication = null;
+      questionnaireUnlocked = false;
+      currentApplication = null;
+
+      document.getElementById("guestAuthBox").classList.remove("hidden");
+      document.getElementById("userAuthBox").classList.add("hidden");
+      document.getElementById("guestLoginBtnWrap").classList.remove("hidden");
+      document.getElementById("gatePanel").classList.remove("hidden");
+      document.getElementById("memberFormWrap").classList.add("hidden");
+      document.getElementById("gateTitle").textContent = "Session Discord expirée";
+      document.getElementById("gateText").textContent = message;
+
+      majBadges();
+      renderDiscussion();
+
+      if (bannerEl) {
+        bannerEl.innerHTML = `${esc(message)} <a href="/auth/discord" class="btn discord js-discord-login" style="margin-left:8px;padding:5px 11px;font-size:12px;">Se reconnecter</a>`;
+        bannerEl.className = "banner err";
+        bannerEl.classList.remove("hidden");
+        bannerEl.querySelector(".js-discord-login")?.addEventListener("click", () => {
+          showSplash("Redirection vers Discord...");
+        });
+      } else {
+        showGlobalBanner(message, "err");
+      }
+    }
+
     function getStatutClass(statut, closed = false) {
       if (closed || String(statut || "").startsWith("Fermé") || String(statut || "").startsWith("Refusé")) return "refuse";
       if (statut === "Accepté" || statut === "Validé") return "valide";
@@ -1743,8 +1772,12 @@
             driverLicenseDataUrl: selectedDriverLicenseDataUrl,
           }),
         });
-        const out = await res.json();
+        const out = await res.json().catch(() => ({}));
         if (!res.ok) {
+          if (res.status === 401) {
+            await handleSessionExpired(banner, out.error || "Non authentifié via Discord.");
+            return;
+          }
           banner.textContent = out.error || "Erreur lors de l'envoi de la 1ère demande.";
           banner.className = "banner err";
           banner.classList.remove("hidden");
@@ -1820,8 +1853,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const out = await res.json();
+        const out = await res.json().catch(() => ({}));
         if (!res.ok) {
+          if (res.status === 401) {
+            await handleSessionExpired(banner, out.error || "Non authentifié via Discord.");
+            return;
+          }
           banner.textContent = out.error || "Erreur lors de l'enregistrement du questionnaire.";
           banner.className = "banner err";
           banner.classList.remove("hidden");
@@ -1865,7 +1902,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ texte }),
       });
-      const out = await res.json();
+      const out = await res.json().catch(() => ({}));
       if (res.ok && out.messages) {
         if (currentApplication) currentApplication.messages = out.messages;
         if (currentPreApplication) currentPreApplication.messages = out.messages;
@@ -1879,6 +1916,8 @@
             renderPreModalMessages();
           }
         }
+      } else if (res.status === 401) {
+        await handleSessionExpired(null, out.error || "Non authentifié via Discord.");
       } else {
         showGlobalBanner(out.error || "Impossible d'envoyer le message.", "err");
       }
