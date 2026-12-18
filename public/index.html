@@ -1300,6 +1300,14 @@
       b.classList.remove("hidden");
     }
 
+    function notifyDmStatus(out, fallbackMsg = "") {
+      if (out && out.dmSent === false) {
+        showGlobalBanner("Action enregistrée, mais le MP Discord n'a pas pu être remis (MP fermés).", "warn");
+      } else if (fallbackMsg) {
+        showGlobalBanner(fallbackMsg, "ok");
+      }
+    }
+
     function hideGlobalBanner() {
       document.getElementById("globalBanner").classList.add("hidden");
     }
@@ -1996,8 +2004,9 @@
       const res = await fetch(`/api/recruiter/pre-applications/${encodeURIComponent(discordId)}/archive`, {
         method: "POST",
       });
+      const out = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showGlobalBanner("Impossible d'archiver cette 1ère demande.", "err");
+        showGlobalBanner(out.error || "Impossible d'archiver cette 1ère demande.", "err");
         return;
       }
       if (discordIdPreOuvert === discordId) fermerPreModal();
@@ -2006,14 +2015,16 @@
         appliquerEtatPreCandidature(currentPreApplication);
       }
       await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
     };
 
     window.archiverDossierRecruteur = async function(discordId) {
       const res = await fetch(`/api/recruiter/applications/${encodeURIComponent(discordId)}/archive`, {
         method: "POST",
       });
+      const out = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showGlobalBanner("Impossible d'archiver ce dossier.", "err");
+        showGlobalBanner(out.error || "Impossible d'archiver ce dossier.", "err");
         return;
       }
       if (discordIdDossierOuvert === discordId) fermerModal();
@@ -2023,6 +2034,7 @@
         renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
     };
 
     function renderArchives() {
@@ -2071,7 +2083,6 @@
         : '<tr><td colspan="6">Aucun questionnaire archivé.</td></tr>';
     }
 
-    // POINT 1 : Verrouillage / masquage des actions une fois la 1ère demande acceptée + POINT 2 : filtrage actifs
     function renderTableauPre() {
       const tbody = document.getElementById("tbodyPreCandidatures");
       const actifs = listePreRecruteur.filter((p) => !p.closed);
@@ -2183,6 +2194,7 @@
       }
 
       await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
       if (discordIdPreOuvert === discordId) {
         window.ouvrirPreModal(discordId);
       }
@@ -2258,6 +2270,7 @@
       }
 
       await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
       if (discordIdDossierOuvert === discordId) {
         renderModalContenu();
       }
@@ -2383,6 +2396,7 @@
         renderDiscussion();
       }
       await chargerCandidaturesRecruteur();
+      notifyDmStatus(out);
       renderModalContenu();
     });
 

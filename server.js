@@ -51,6 +51,46 @@ if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET || !DISCORD_BOT_TOKEN || !DISCO
   process.exit(1);
 }
 
+async function sendDiscordDM(userId, content) {
+  if (!DISCORD_BOT_TOKEN || !userId || !content) return false;
+
+  try {
+    const channelRes = await fetch("https://discord.com/api/v10/users/@me/channels", {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ recipient_id: String(userId) }),
+    });
+
+    if (!channelRes.ok) {
+      console.error("Erreur ouverture MP Discord :", channelRes.status, await channelRes.text());
+      return false;
+    }
+
+    const channel = await channelRes.json();
+    const msgRes = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ content: String(content).slice(0, 1950) }),
+    });
+
+    if (!msgRes.ok) {
+      console.error("Erreur envoi MP Discord :", msgRes.status, await msgRes.text());
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Erreur réseau MP Discord :", err);
+    return false;
+  }
+}
+
 const persistentRoot = process.env.DATA_DIR || (fs.existsSync("/var/data") ? "/var/data" : __dirname);
 
 const uploadsDir = path.join(persistentRoot, "uploads");
@@ -638,7 +678,7 @@ app.get("/api/recruiter/pre-applications/:discordId/doc/:kind", requireRecruiter
 });
 
 // Accepter ou refuser la 1ère demande (1er refus = 2e chance, 2e refus = dossier fermé)
-app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterAuth, (req, res) => {
+app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const nouveauStatut = String(req.body?.status || "");
   const reviewNote = String(req.body?.reviewNote ?? "").trim();
@@ -688,7 +728,16 @@ app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterA
     closed ? 0xef4444 : 0xf59e0b
   );
 
-  res.json({ ok: true, preApplication: formatPreRow(updated) });
+  let dmSent = false;
+  if (finalStatus !== "En attente") {
+    const dmText =
+      finalStatus === "Accepté"
+        ? `✅ **SAMU 93 — 1ère demande acceptée** (\`${row.salon}\`)\nTu peux maintenant accéder au questionnaire sur le portail.${reviewNote ? `\n**Note :** ${reviewNote}` : ""}`
+        : `📌 **SAMU 93 — Mise à jour 1ère demande** (\`${row.salon}\`)\nStatut : **${finalStatus}**${reviewNote ? `\n**Motif :** ${reviewNote}` : ""}`;
+    dmSent = await sendDiscordDM(discordId, dmText);
+  }
+
+  res.json({ ok: true, dmSent, preApplication: formatPreRow(updated) });
 });
 
 // Fermer / supprimer définitivement une 1ère demande et ses fichiers joints (recruteur)
@@ -713,7 +762,7 @@ app.delete("/api/recruiter/pre-applications/:discordId", requireRecruiterAuth, (
 });
 
 // Changer le statut d'un dossier questionnaire (1er refus = 2e chance, 2e refus = dossier fermé)
-app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth, (req, res) => {
+app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const requestedStatus = String(req.body?.status || "");
   const autorises = ["En attente", "Entretien", "Validé", "Refusé"];
@@ -769,11 +818,16 @@ app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth,
     closed ? 0xef4444 : 0x3b82f6
   );
 
-  res.json({ ok: true, application: formatAppRow(updated) });
+  const dmSent = await sendDiscordDM(
+    discordId,
+    `📌 **SAMU 93 — Statut de candidature** (Salon \`${row.salon}\`)\nNouveau statut : **${nouveauStatut}**`
+  );
+
+  res.json({ ok: true, dmSent, application: formatAppRow(updated) });
 });
 
 // Envoyer un message recruteur dans un dossier
-app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth, (req, res) => {
+app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const texte = String(req.body?.texte || "").trim();
   if (!texte) {
@@ -798,7 +852,12 @@ app.post("/api/recruiter/applications/:discordId/message", requireRecruiterAuth,
   );
 
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
-  res.json({ ok: true, application: formatAppRow(updated) });
+  const dmSent = await sendDiscordDM(
+    discordId,
+    `💬 **SAMU 93 — Nouveau message d'un recruteur** (Salon \`${row.salon}\`)\n> ${texte}`
+  );
+
+  res.json({ ok: true, dmSent, application: formatAppRow(updated) });
 });
 
 // Fermer / supprimer définitivement un dossier questionnaire (recruteur)
@@ -821,7 +880,7 @@ app.delete("/api/recruiter/applications/:discordId", requireRecruiterAuth, (req,
 });
 
 // Archiver une 1ère demande (recruteur)
-app.post("/api/recruiter/pre-applications/:discordId/archive", requireRecruiterAuth, (req, res) => {
+app.post("/api/recruiter/pre-applications/:discordId/archive", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const row = db.prepare("SELECT * FROM pre_applications WHERE discord_id = ?").get(discordId);
   if (!row) {
@@ -841,11 +900,16 @@ app.post("/api/recruiter/pre-applications/:discordId/archive", requireRecruiterA
     0x64748b
   );
 
-  res.json({ ok: true, preApplication: formatPreRow(updated) });
+  const dmSent = await sendDiscordDM(
+    discordId,
+    `📦 **SAMU 93 — 1ère demande archivée** (\`${row.salon}\`)\nTon dossier a été classé par l'équipe de recrutement.`
+  );
+
+  res.json({ ok: true, dmSent, preApplication: formatPreRow(updated) });
 });
 
 // Archiver un dossier questionnaire (recruteur)
-app.post("/api/recruiter/applications/:discordId/archive", requireRecruiterAuth, (req, res) => {
+app.post("/api/recruiter/applications/:discordId/archive", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const row = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
   if (!row) {
@@ -859,14 +923,20 @@ app.post("/api/recruiter/applications/:discordId/archive", requireRecruiterAuth,
   db.prepare("UPDATE applications SET closed = 1, status = ? WHERE discord_id = ?").run(nextStatus, discordId);
   const updated = db.prepare("SELECT * FROM applications WHERE discord_id = ?").get(discordId);
 
-sendDiscordLog(
+  sendDiscordLog(
     "📦 Dossier archivé",
     `**Candidat :** ${row.discord_username} (\`${discordId}\`)\n**Salon :** \`${row.salon}\``,
     0x64748b
   );
 
-  res.json({ ok: true, application: formatAppRow(updated) });
+  const dmSent = await sendDiscordDM(
+    discordId,
+    `📦 **SAMU 93 — Dossier archivé** (Salon \`${row.salon}\`)\nTa candidature a été archivée par l'équipe de recrutement.`
+  );
+
+  res.json({ ok: true, dmSent, application: formatAppRow(updated) });
 });
+
 app.listen(PORT, () => {
   console.log(`Serveur SAMU 93 démarré sur http://localhost:${PORT}`);
 });
