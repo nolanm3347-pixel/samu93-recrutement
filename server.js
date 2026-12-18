@@ -53,6 +53,12 @@ if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET || !DISCORD_BOT_TOKEN || !DISCO
 
 const cleanFrontendUrl = String(FRONTEND_URL).replace(/\/+$/, "");
 
+function formatFrenchDateTime(date = new Date()) {
+  const datePart = date.toLocaleDateString("fr-FR");
+  const timePart = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return `${datePart} • ${timePart}`;
+}
+
 async function sendDiscordDM(userId, content) {
   if (!DISCORD_BOT_TOKEN || !userId || !content) return false;
 
@@ -232,7 +238,6 @@ function safeParseMessages(raw) {
   }
 }
 
-// Fil de discussion unique synchronisé entre la 1ère demande et le questionnaire
 function saveUnifiedMessages(discordId, messages) {
   const json = JSON.stringify(Array.isArray(messages) ? messages : []);
   db.prepare("UPDATE pre_applications SET messages_json = ? WHERE discord_id = ?").run(json, discordId);
@@ -358,7 +363,6 @@ app.get("/auth/discord/callback", async (req, res) => {
     }
     const user = await userRes.json();
 
-    // Vérification simple : uniquement la présence sur le serveur Discord (aucun rôle requis)
     const memberRes = await fetch(
       `https://discord.com/api/guilds/${DISCORD_GUILD_ID}/members/${user.id}`,
       {
@@ -453,7 +457,7 @@ app.get("/api/me", (req, res) => {
   });
 });
 
-// Soumettre ou mettre à jour la 1ère demande (CV, lettre, photo CNI, photo permis)
+// Soumettre ou mettre à jour la 1ère demande
 app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
   const user = req.session.discordUser;
   const cvText = String(req.body?.cvText || "").trim();
@@ -508,8 +512,9 @@ app.post("/api/pre-application", requireDiscordAuth, (req, res) => {
     return res.status(400).json({ error: "Merci de joindre la photo de ta carte d'identité et de ton permis de conduire." });
   }
 
-  const nowStr = new Date().toLocaleString("fr-FR");
-  const heureStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const now = new Date();
+  const nowStr = formatFrenchDateTime(now);
+  const heureStr = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const isUpdate = Boolean(existing);
 
   if (existing) {
@@ -638,8 +643,9 @@ app.post("/api/application", requireDiscordAuth, (req, res) => {
   }
 
   const formData = req.body || {};
-  const nowStr = new Date().toLocaleString("fr-FR");
-  const heureStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const now = new Date();
+  const nowStr = formatFrenchDateTime(now);
+  const heureStr = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const isUpdate = Boolean(existingApp);
 
   if (existingApp) {
@@ -815,7 +821,7 @@ app.post("/api/recruiter/pre-applications/:discordId/message", requireRecruiterA
   res.json({ ok: true, dmSent, preApplication: formatPreRow(updated) });
 });
 
-// Accepter ou refuser la 1ère demande (1er refus = 2e chance, 2e refus = dossier fermé)
+// Accepter ou refuser la 1ère demande
 app.patch("/api/recruiter/pre-applications/:discordId/status", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const nouveauStatut = String(req.body?.status || "");
@@ -910,7 +916,7 @@ app.delete("/api/recruiter/pre-applications/:discordId", requireRecruiterAuth, (
   res.json({ ok: true });
 });
 
-// Changer le statut d'un dossier questionnaire (1er refus = 2e chance, 2e refus = dossier fermé)
+// Changer le statut d'un dossier questionnaire
 app.patch("/api/recruiter/applications/:discordId/status", requireRecruiterAuth, async (req, res) => {
   const { discordId } = req.params;
   const requestedStatus = String(req.body?.status || "");
