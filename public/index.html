@@ -1712,6 +1712,7 @@
         }
         majBadges();
         renderDiscussion();
+        connectRealtimeStream();
       } finally {
         hideSplash(260);
       }
@@ -1975,6 +1976,7 @@
           mdpBanner.classList.add("hidden");
           document.getElementById("mdpRecruteurInput").value = "";
           await majVueRecruteur();
+          connectRealtimeStream();
         } else {
           mdpBanner.textContent = out.error || "Mot de passe incorrect.";
           mdpBanner.className = "banner err";
@@ -2002,6 +2004,7 @@
         fermerModal();
         fermerPreModal();
         majBadges();
+        connectRealtimeStream();
         if (!vueArchives.classList.contains("hidden")) {
           activerOnglet("recruteur");
         } else {
@@ -2564,69 +2567,196 @@
       }
     });
 
-    verifierErreurQuery();
-    chargerSession();
+    // --- TEMPS RÉEL (SSE) + POLLING DE SECOURS ---
     let candidatePollTimer = null;
+    let eventSource = null;
+    let reconnectTimer = null;
 
-function getThreadSignature(pre, app) {
-  const preSig = pre
-    ? `${pre.status}|${pre.closed}|${pre.refusalCount}|${(pre.messages || []).length}`
-    : "none";
-  const appSig = app
-    ? `${app.status}|${app.closed}|${app.refusalCount}|${(app.messages || []).length}`
-    : "none";
-  return `${preSig}__${appSig}`;
-}
-
-async function rafraichirEtatCandidat() {
-  if (document.hidden || !currentUser) return;
-  try {
-    const res = await fetch("/api/me", { cache: "no-store" });
-    if (res.status === 401) {
-      await handleSessionExpired(null, "Ta session Discord a expiré. Reconnecte-toi pour continuer.");
-      return;
+    function getThreadSignature(pre, app) {
+      const preSig = pre
+        ? `${pre.status}|${pre.closed}|${pre.refusalCount}|${(pre.messages || []).length}`
+        : "none";
+      const appSig = app
+        ? `${app.status}|${app.closed}|${app.refusalCount}|${(app.messages || []).length}`
+        : "none";
+      return `${preSig}__${appSig}`;
     }
-    if (!res.ok) return;
-    const data = await res.json();
-    if (!data.authenticated || !data.user) return;
 
-    const prevSig = getThreadSignature(currentPreApplication, currentApplication);
-    const nextPre = data.preApplication || null;
-    const nextApp = data.application || null;
-    const nextSig = getThreadSignature(nextPre, nextApp);
+    function upsertByDiscordId(list, item) {
+      if (!item || !item.discordId) return list;
+      const idx = list.findIndex((x) => x.discordId === item.discordId);
+      if (idx === -1) return [item, ...list];
+      const next = list.slice();
+      next[idx] = item;
+      return next;
+    }
 
-    currentUser = data.user;
-    questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
+    function removeByDiscordId(list, discordId) {
+      return list.filter((x) => x.discordId !== discordId);
+    }
 
-    if (prevSig !== nextSig) {
+    function syncCandidateFromPayload({ preApplication, application, discordId }) {
+      if (!currentUser || (discordId && currentUser.id !== discordId)) return;
+
+      if (preApplication !== undefined) {
+        currentPreApplication = preApplication;
+        questionnaireUnlocked = Boolean(preApplication && preApplication.status === "Accepté" && !preApplication.closed);
+        appliquerEtatPreCandidature(currentPreApplication);
+      }
+
+      if (application !== undefined) {
+        currentApplication = application;
+        const isEditingSamu = Boolean(document.activeElement && document.activeElement.closest("#formSamu"));
+        if (!isEditingSamu) {
+          appliquerDossierAuFormulaire(currentApplication);
+        }
+      }
+
       const chatInput = document.getElementById("candidatMsgInput");
       const draft = chatInput ? chatInput.value : "";
-
-      currentPreApplication = nextPre;
-      currentApplication = nextApp;
-
-      appliquerEtatPreCandidature(currentPreApplication);
-      appliquerEtatPreCandidature(currentPreApplication);
-      const isEditingSamu = Boolean(document.activeElement && document.activeElement.closest("#formSamu"));
-      if (!isEditingSamu) {
-        appliquerDossierAuFormulaire(currentApplication);
-      }
-      majBadges();
-      renderDiscussion();;
       majBadges();
       renderDiscussion();
-
       if (chatInput && draft) chatInput.value = draft;
     }
-  } catch {
-    // Ignore les micro-coupures réseau temporaires pendant le polling
-  }
-}
 
-candidatePollTimer = setInterval(rafraichirEtatCandidat, 6000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) rafraichirEtatCandidat();
-});
+    async function rafraichirEtatCandidat() {
+      if (document.hidden || !currentUser) return;
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        if (res.status === 401) {
+          await handleSessionExpired(null, "Ta session Discord a expiré. Reconnecte-toi pour continuer.");
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.authenticated || !data.user) return;
+
+        const prevSig = getThreadSignature(currentPreApplication, currentApplication);
+        const nextPre = data.preApplication || null;
+        const nextApp = data.application || null;
+        const nextSig = getThreadSignature(nextPre, nextApp);
+
+        currentUser = data.user;
+        questionnaireUnlocked = Boolean(data.questionnaireUnlocked);
+
+        if (prevSig !== nextSig) {
+          const chatInput = document.getElementById("candidatMsgInput");
+          const draft = chatInput ? chatInput.value : "";
+
+          currentPreApplication = nextPre;
+          currentApplication = nextApp;
+
+          appliquerEtatPreCandidature(currentPreApplication);
+          const isEditingSamu = Boolean(document.activeElement && document.activeElement.closest("#formSamu"));
+          if (!isEditingSamu) {
+            appliquerDossierAuFormulaire(currentApplication);
+          }
+          majBadges();
+          renderDiscussion();
+
+          if (chatInput && draft) chatInput.value = draft;
+        }
+      } catch {
+        // Ignore les micro-coupures réseau temporaires pendant le polling
+      }
+    }
+
+    function connectRealtimeStream() {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      clearTimeout(reconnectTimer);
+
+      if (!currentUser && !estAuthentifieRecruteur) return;
+
+      const es = new EventSource("/api/events");
+      eventSource = es;
+
+      es.addEventListener("pre:updated", (ev) => {
+        const payload = JSON.parse(ev.data || "{}");
+        syncCandidateFromPayload({
+          discordId: payload.discordId,
+          preApplication: payload.preApplication,
+        });
+
+        if (estAuthentifieRecruteur) {
+          listePreRecruteur = upsertByDiscordId(listePreRecruteur, payload.preApplication);
+          majBadges();
+          renderTableauPre();
+          if (!vueArchives.classList.contains("hidden")) renderArchives();
+          if (discordIdPreOuvert === payload.discordId) {
+            renderPreModalMessages();
+          }
+          if (discordIdDossierOuvert === payload.discordId) {
+            renderModalContenu();
+          }
+        }
+      });
+
+      es.addEventListener("pre:deleted", (ev) => {
+        const payload = JSON.parse(ev.data || "{}");
+        if (currentUser && currentUser.id === payload.discordId) {
+          syncCandidateFromPayload({ discordId: payload.discordId, preApplication: null });
+        }
+        if (estAuthentifieRecruteur) {
+          listePreRecruteur = removeByDiscordId(listePreRecruteur, payload.discordId);
+          if (discordIdPreOuvert === payload.discordId) fermerPreModal();
+          majBadges();
+          renderTableauPre();
+          if (!vueArchives.classList.contains("hidden")) renderArchives();
+        }
+      });
+
+      es.addEventListener("app:updated", (ev) => {
+        const payload = JSON.parse(ev.data || "{}");
+        syncCandidateFromPayload({
+          discordId: payload.discordId,
+          application: payload.application,
+        });
+
+        if (estAuthentifieRecruteur) {
+          listeRecruteur = upsertByDiscordId(listeRecruteur, payload.application);
+          majBadges();
+          renderTableau();
+          if (!vueArchives.classList.contains("hidden")) renderArchives();
+          if (discordIdDossierOuvert === payload.discordId) {
+            renderModalContenu();
+          }
+          if (discordIdPreOuvert === payload.discordId) {
+            renderPreModalMessages();
+          }
+        }
+      });
+
+      es.addEventListener("app:deleted", (ev) => {
+        const payload = JSON.parse(ev.data || "{}");
+        if (currentUser && currentUser.id === payload.discordId) {
+          syncCandidateFromPayload({ discordId: payload.discordId, application: null });
+        }
+        if (estAuthentifieRecruteur) {
+          listeRecruteur = removeByDiscordId(listeRecruteur, payload.discordId);
+          if (discordIdDossierOuvert === payload.discordId) fermerModal();
+          majBadges();
+          renderTableau();
+          if (!vueArchives.classList.contains("hidden")) renderArchives();
+        }
+      });
+
+      es.onerror = () => {
+        es.close();
+        eventSource = null;
+        reconnectTimer = setTimeout(connectRealtimeStream, 3000);
+      };
+    }
+
+    candidatePollTimer = setInterval(rafraichirEtatCandidat, 6000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) rafraichirEtatCandidat();
+    });
+
+    verifierErreurQuery();
+    chargerSession();
   </script>
 </body>
 </html>
